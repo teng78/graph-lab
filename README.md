@@ -28,10 +28,13 @@ npm run preview      # 预览生产构建 http://localhost:4173
 
 ```bash
 npx vite-node scripts/coverage-report.ts   # 逐节覆盖报告 → docs/coverage-report.md
+npx vite-node scripts/errata-report.ts     # 校勘清单 → docs/errata.md（与站内 #/errata 同源）
 npx vite-node scripts/katex-check.ts       # 全书公式逐条过 KaTeX，0 报错才算过
 SCAN_BASE=http://localhost:4173 npx vite-node scripts/layout-scan.ts   # 三档视口布局扫描（需先起服务）
 npx vite-node scripts/live-check.ts        # 线上站点冒烟检查（默认 https://teng78.github.io/graph-lab）
 ```
+
+各项闸门的最近一次实际结果见 `graph-lab/docs/test-results.md`。
 
 ## 发布
 
@@ -54,7 +57,7 @@ graph-lab/
   src/store/           本地学习记录（IndexedDB + localStorage，版本化 JSON 导出/导入）
   scripts/             覆盖报告、KaTeX 闸门、布局扫描、线上冒烟检查、发布脚本
   tests/  e2e/         单测与浏览器巡检
-  docs/                覆盖报告、布局扫描报告、线上截图
+  docs/                覆盖报告、校勘清单、测试结果汇总、布局扫描报告、线上截图
 materials/             教材原书、页图、转写笔记（已整体忽略，不进构建、不上传）
 PROGRESS.md            进度账本（跨会话续做）
 ```

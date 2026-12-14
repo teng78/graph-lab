@@ -82,6 +82,9 @@
 - **目录标题去重**：术语小结 → `中英对照术语表`、参考文献 → `引用条目（[1]–[90]）`（原先 `number` 与 `title` 同名，目录显示成两遍）
 - **兜底映射修正**：`KIND_FALLBACK` 里 matching→`['maximal-matching','max-matching']`、walk→`['euler','chinese-postman']`、planar-drag→`planar-embedding`、arc-reverse→`['reachability','scc']`；删掉会渲染出空实验的 `graph-ops` 兜底（内容里没有任何 lab 用这些 kind，改动不影响现有页面）
 - **重新发布**：`node scripts/deploy-pages.mjs` 已推送最新构建到 `gh-pages`，线上冒烟 7 条路由 0 问题
+- **新增两份交付物文件**：`scripts/errata-report.ts` → `docs/errata.md`（校勘清单，37 条：已核实 36 / 不适用 0 / 未核实 1，与站内 `#/errata` 同源）；`docs/test-results.md`（全部闸门的实际输出汇总）
+- **修正两处过期表述**：`backmatter.ts` 里仍称印刷页 191、196 的修正文「未核实」，实际勘误条目已是 `verified` 且正文附注了修正文，已改为准确说法
+- **核实最后 1 条未核实勘误**：印刷页 82（PDF 第 101 页）逐字确认原书确实印「如图 6.2 所示」，而该句上下文讲的是图 6.8 的道路交通图；图 6.2 是 6.1 节那个 9 顶点赋权图（6.3 的例子用的就是它）。勘误表未收录此条，因此保留「疑似笔误、未核实」标注，不擅自当作官方勘误
 
 ## 5. 进行中 / 待办
 

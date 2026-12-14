@@ -1,0 +1,14 @@
+# 教材原书、页图、OCR 缓存与转写笔记：绝不进入前端构建产物，也绝不上传
+materials/
+
+# 依赖与构建产物
+graph-lab/node_modules/
+graph-lab/dist/
+graph-lab/.playwright/
+graph-lab/*.local
+graph-lab/*.tsbuildinfo
+
+# 浏览器检查产物
+.playwright-mcp/
+graph-lab/test-results/
+graph-lab/playwright-report/

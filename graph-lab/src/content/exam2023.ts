@@ -1,4 +1,4 @@
-// 第 13 章：往年卷——问题求解（三）2023 秋期末（考试日期 2024 年 1 月 5 日，3 页）。
+// 第 12 章：往年卷——问题求解（三）2023 秋期末（考试日期 2024 年 1 月 5 日，3 页）。
 // 原题部分逐字转写（source.tag = 'exam'）；参考解答、练习、复习卡均为本站自撰（tag = 'supplement' / 'original'）。
 // 事实来源：materials/notes/exam2023.md（3 页，0 未核实）与 materials/exam2023/p1.png–p3.png。
 // 原卷指定的讲义 Roughgarden《CS261: A Second Course in Algorithms》Lecture #15 第 2.3 节已下载核对
@@ -857,7 +857,7 @@ const cardsOverview: Card[] = [
 
 const secOverview: Section = {
   id: 'exam-2023-0',
-  chapter: 13,
+  chapter: 12,
   number: '卷面',
   title: '整卷审阅',
   page: 1,
@@ -947,7 +947,7 @@ const secOverview: Section = {
         '[[exam-2023-1]] 一：$W_n=C_{n-1}\\vee K_1$，阶 $n$、边 $2(n-1)$、$\\delta=3$、$\\Delta=n-1$；半径 1、直径 2（$n=4$ 时都是 1）；周长 $n$、围长 3；$\\kappa=\\kappa\'=3$；$\\alpha=\\lfloor(n-1)/2\\rfloor$、$\\beta=\\lfloor n/2\\rfloor+1$、$\\gamma=1$、$\\alpha\'=\\lfloor n/2\\rfloor$、$\\beta\'=\\lceil n/2\\rceil$、$\\gamma\'=\\lceil n/3\\rceil$；$\\chi=3$（$n$ 奇）/4（$n$ 偶）、$\\chi\'=n-1$；可平面且自对偶。',
         '[[exam-2023-2]] 二：二分图有（$K_{4,4}$），平面图有（正八面体 $K_{2,2,2}$），两者兼得**不存在**（$m=2n>2n-4$）。',
         '[[exam-2023-3]] 三：$k$ 临界图一定连通、$\\delta\\ge k-1$、无割点、点割集不可能是团、$\\kappa\'\\ge k-1$；2 临界图只有 $K_2$，3 临界图恰好是奇圈。',
-        '[[exam-2023-4]] 四：算法是「终端导出子图上的最小生成树」，近似比 2（加倍最优树 → 欧拉回路 → 抄近路 → 删一条边）；该问题属于 NPO，且因有 2 近似而属于 APX；原卷所说的常数 $c$ 未给出（未核实）。',
+        '[[exam-2023-4]] 四：算法是「终端导出子图上的最小生成树」，近似比 2（加倍最优树 → 欧拉回路 → 抄近路 → 删一条边）；该问题属于 NPO，且因有 2 近似而属于 APX；原卷在第 (4) 问里把常数 $c$ 印成了「一个常数，忘了」，确实没有给出数值，本节不猜测。',
         '[[exam-2023-5]] 五：$\\alpha$ = 贪心 list scheduling，$\\mathit{Neigh}$ = 把一个作业移到另一台机器，$\\beta$ = 没有邻居能让 makespan 降到 $(1-\\varepsilon)$ 倍以下；邻居图连通，轮数 $O(\\frac1\\varepsilon\\log(\\Sigma p/p_{\\max}))$，总时间是多项式。',
       ],
       source: SUP,
@@ -974,7 +974,7 @@ const secOverview: Section = {
 
 const secQ1: Section = {
   id: 'exam-2023-1',
-  chapter: 13,
+  chapter: 12,
   number: '一',
   title: '轮图 Wn 的 8 个小问',
   page: 1,
@@ -1255,7 +1255,7 @@ const secQ1: Section = {
 
 const secQ2: Section = {
   id: 'exam-2023-2',
-  chapter: 13,
+  chapter: 12,
   number: '二',
   title: '简单 4 正则图的存在性',
   page: 1,
@@ -1420,7 +1420,7 @@ const secQ2: Section = {
 
 const secQ3: Section = {
   id: 'exam-2023-3',
-  chapter: 13,
+  chapter: 12,
   number: '三',
   title: 'k 临界图的性质',
   page: 2,
@@ -1687,7 +1687,7 @@ const secQ3: Section = {
 
 const secQ4: Section = {
   id: 'exam-2023-4',
-  chapter: 13,
+  chapter: 12,
   number: '四',
   title: '最小斯坦纳树的 2 近似算法',
   page: 2,
@@ -1702,7 +1702,7 @@ const secQ4: Section = {
         '**判据 2**：算法 = 在**终端导出子图**上求最小生成树（MST 启发式），不是在整张图上求 MST。',
         '**判据 3**：近似比 2 的证明骨架：最优斯坦纳树加倍 → 欧拉回路 → 抄近路得到终端上的哈密尔顿圈 → 删一条边得到代价 $\\le 2\\mathrm{OPT}$ 的生成树 → MST 不会更贵。',
         '**判据 4**：NPO 的三条判据：实例可多项式识别、可行解规模多项式且可多项式验证、目标函数可多项式计算；最小斯坦纳树三条都满足，因有 2 近似还属于 APX。',
-        '**易错点**：第 (4) 问原卷写的常数是「一个常数，忘了」，本节不猜具体数值（未核实）。',
+        '**易错点**：第 (4) 问原卷把常数 $c$ 印成了「一个常数，忘了」——已对照第 2 页原图核实，原卷确实没有给出数值，本节不猜具体数值。',
         '**易错点**：2 是**最坏情况**的界；讲义图 1 的例子里启发式花 4、最优是 3，实际比值只有 $4/3$。',
       ],
     },
@@ -1967,7 +1967,7 @@ if __name__ == '__main__':
     },
     {
       kind: 'p',
-      text: '所以最小斯坦纳树属于 NPO；又因为上面给出了 2 近似算法，它还属于 APX（$\\mathrm{APX}\\subseteq\\mathrm{NPO}$）。原卷第 (4) 问断言「若 $\\mathrm{P}\\neq\\mathrm{NP}$，则不存在 $<c$ 的多项式近似算法」，其中 $c$ 原卷写的是「一个常数，忘了」——本节**不猜测这个常数的具体数值**（未核实）。',
+      text: '所以最小斯坦纳树属于 NPO；又因为上面给出了 2 近似算法，它还属于 APX（$\\mathrm{APX}\\subseteq\\mathrm{NPO}$）。原卷第 (4) 问断言「若 $\\mathrm{P}\\neq\\mathrm{NP}$，则不存在 $<c$ 的多项式近似算法」，其中 $c$ 原卷印的就是「一个常数，忘了」——已对照第 2 页原图核实，原卷确实没有给数值，本节**不猜测这个常数的具体数值**。',
       source: SUP,
     },
     {
@@ -1979,7 +1979,7 @@ if __name__ == '__main__':
         '**忘了先取度量闭包**：一般图的边权不满足三角不等式时，要先用终端之间的最短路距离作权，否则「抄近路不会变贵」这一步不成立。',
         '**把 2 当成实际比值**：2 是最坏情况界；讲义图 1 的实际比值是 $4/3$。',
         '**NPO 判据只写一条**：三条判据（实例可识别、可行解可验证且规模多项式、目标可多项式计算）都要写全。',
-        '**常数 $c$ 乱填**：原卷没给数值，本节标为未核实。',
+        '**常数 $c$ 乱填**：原卷根本没给数值（印的是「一个常数，忘了」），不要凭印象补一个数字。',
       ],
     },
     { kind: 'exercise', exercise: exQ4A },
@@ -2006,7 +2006,7 @@ if __name__ == '__main__':
 
 const secQ5: Section = {
   id: 'exam-2023-5',
-  chapter: 13,
+  chapter: 12,
   number: '五',
   title: 'Makespan scheduling 的局部搜索',
   page: 2,
@@ -2015,7 +2015,7 @@ const secQ5: Section = {
       kind: 'callout',
       tone: 'tip',
       title: '考点速览',
-      text: '这一题考三件事：局部搜索的三要素怎么写、为什么它是多项式时间、怎么改更好。原卷没有给出 $\\alpha,\\mathit{Neigh},\\beta$ 的定义出处，本节按局部搜索的通用框架理解为「初始解 / 邻域 / 终止准则」（未核实）。',
+      text: '这一题考三件事：局部搜索的三要素怎么写、为什么它是多项式时间、怎么改更好。已对照第 2、3 页原图核实，原卷确实没有给出 $\\alpha,\\mathit{Neigh},\\beta$ 的定义出处，本节按局部搜索的通用框架理解为「初始解 / 邻域 / 终止准则」。',
       items: [
         '**判据 1**：$\\alpha$ = 贪心 list scheduling（把作业依次放到当前负载最小的机器），它本身已是 $(2-1/m)$ 近似。',
         '**判据 2**：$\\mathit{Neigh}$ = 把**一个**作业从一台机器移到另一台机器（任意两台），这样邻居图连通；若只允许 swap，邻居图不连通。',
@@ -2043,7 +2043,7 @@ const secQ5: Section = {
     },
     {
       kind: 'p',
-      text: '（第 3 页）4. 如何分别改进你的算法的 $\\alpha, \\mathit{Neigh}, \\beta$，使得算法可能更加好？',
+      text: '4. 如何分别改进你的算法的 $\\alpha, \\mathit{Neigh}, \\beta$，使得算法可能更加好？',
       source: EXAM('2023 秋期末卷 五.(4)'),
     },
     {
@@ -2057,7 +2057,7 @@ const secQ5: Section = {
       items: [
         '[[sec-6-4]] 近似比：[[def-approx-ratio]]（局部最优的 $(2-1/m)$ 界是一个近似比结论）。',
         '原卷指定的讲义 l15 第 2.1 节回顾了 Makespan scheduling：Graham 的 list scheduling 是 2 近似，把作业按从大到小排序后近似比可改进到 $4/3$——本节的 $\\alpha$ 就取这个贪心。',
-        '局部搜索框架（$\\alpha$ / $\\mathit{Neigh}$ / $\\beta$）出自课程讲义，原卷未给出处（未核实）；本节按通用框架作答。',
+        '局部搜索框架（$\\alpha$ / $\\mathit{Neigh}$ / $\\beta$）出自课程讲义 l15；已对照第 2、3 页原图核实，原卷确实没有给出这三个符号的定义出处，本节按通用框架作答。',
       ],
       source: SUP,
     },
@@ -2366,7 +2366,7 @@ const cheatsheet: CheatRow[] = [
   {
     item: 'NPO 判据',
     condition: '实例可多项式识别、可行解多项式规模且可多项式验证、目标可多项式计算',
-    pitfall: '有 2 近似 ⇒ 还属于 APX ⊆ NPO；原卷的常数 $c$ 未给出（未核实）',
+    pitfall: '有 2 近似 ⇒ 还属于 APX ⊆ NPO；原卷把常数 $c$ 印成「一个常数，忘了」，确实没给数值',
   },
   {
     item: 'Makespan 局部搜索三要素',
@@ -2382,7 +2382,7 @@ const cheatsheet: CheatRow[] = [
 ];
 
 export const exam2023 = {
-  number: 13,
+  number: 12,
   title: '2023 秋期末卷（问题求解三）',
   page: 1,
   sections: [secOverview, secQ1, secQ2, secQ3, secQ4, secQ5],

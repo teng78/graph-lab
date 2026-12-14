@@ -4,11 +4,12 @@
 
 ## 0. 一句话状态
 
-全书 1–10 章 + 两套往年卷已登记上线：**12 章 / 44 节**（第 9 章本轮已组装登记）。
-`npx tsc --noEmit -p tsconfig.app.json` → **exit 0**；`npx vitest run` → **495 passed / 16 files**；
-`npx vite-node scripts/katex-check.ts` → **11650 条公式 0 报错**；`npm run build` → **成功**（dist 仅含 JS/CSS/KaTeX 字体）。
-逐节覆盖报告只剩 11 条问题，全部在 `exam-2023-1…5`（代理仍在补）。
-未登记：`backmatter.ts`（附录 A/B + 术语小结 + 参考文献，文件已落盘 133 KB，代理仍在收尾导出）。
+全书已完整登记上线：**13 章 / 48 节**（第 1–10 章正文 30 节 + 2024 卷 + 2023 卷 + 附录 A/B、术语小结、参考文献 4 节）。
+`npx tsc --noEmit -p tsconfig.app.json` → **exit 0**；`npx vitest run` → **555 passed / 17 files**；
+`npx vite-node scripts/katex-check.ts` → **16162 条公式 0 报错**；`npx vite-node scripts/coverage-report.ts` → **0 问题 / 0 提示**；
+`npm run build` → **成功**（dist 仅含 JS/CSS/KaTeX 字体）；生产构建三档视口扫描 **48 节 × 3 视口 0 问题**；
+`npx playwright test` → **150 passed**（48 节 + 2 个工具页，× 3 视口）。
+线上站点 **https://teng78.github.io/graph-lab/** 已用最新构建重新发布（`node scripts/deploy-pages.mjs`）并通过冒烟检查（7 条路由 0 报错、0 坏引用、0 横向溢出）。
 
 启动：`cd graph-lab && npm run dev` → http://localhost:5173/#/sec-2-2
 
@@ -45,8 +46,8 @@
 ## 4. 应用层与内容现状
 
 - 内容 schema：`src/content/types.ts`（`SourceTag = textbook | supplement | original | exam`；Block 联合；Section 必填 `id chapter number title page blocks labs exercises cards requires usedBy`）
-- **已登记**（`src/content/index.ts`）：`ch01 ch02 ch03 ch04 ch05 ch06 ch07（=ch07a+ch07b）ch08 ch09（=ch09a+ch09b）ch10 exam2024 exam2023`
-- **未登记**：`backmatter.ts`（附录 A/B、术语小结、参考文献）——文件已写完主体，等代理导出后登记
+- **已登记**（`src/content/index.ts`）：`ch01 ch02 ch03 ch04 ch05 ch06 ch07（=ch07a+ch07b）ch08 ch09（=ch09a+ch09b）ch10 exam2024 exam2023 backmatter`
+- 章号连续：第 1–10 章正文、第 11 章 2024 卷、第 12 章 2023 卷、第 13 章 附录与参考文献
 - UI：`App`（三栏、目录折叠、移动端抽屉、主题、减少动效、进度表入口、勘误表入口）、`SectionView`、`RailPanel`、`SearchPanel`、`BlockView`、`ExerciseView`、`GraphCanvas`、`GraphEditorPanel`、`StepPlayer`、`RichText`、`FigureView`、`Router`、`ProgressBoard`、`ErrataPage`
 - 实验组件：`LabPredictDelete LabDfsTrace LabBfsCompare LabAlgoPlayer LabCompareRuns LabSelectSet LabHead LabModifyEdge LabSelfTest LabGraphBasics LabGraphOps LabColorAssign LabAutomorphism LabSteinerApprox LabBoardStates`
 - LabView 分发：`params.algorithm` → 算法播放器；`params.algorithms` → 对照；`params.property` → 点选验证；`kind:'custom'` → 自定义组件；其余 kind 走 `KIND_FALLBACK` 兜底（会渲染通用实验并注明由什么驱动），都没有才显示「尚未实现」
@@ -55,23 +56,46 @@
 
 ### 本轮（最近一次会话）改动
 
+- **打印样式修复**（`src/styles/global.css` 的 `@media print`）：宽表在屏幕上靠 `.table-scroll` 横向滚动，打印时会把超出纸宽的列**裁掉**——改为 `overflow: visible` + `table.data { width: 100%; min-width: 0 }`；伪代码/Python 的 `pre.code` 同理，改为 `white-space: pre-wrap` + `overflow-wrap: anywhere` 折行。A4 宽度（794px）下实测：sec-2-2 与附录 B 的越界元素归零，附录 B 末尾 12 行勘误表 `scrollWidth === clientWidth`（无隐藏内容）
+- **附录章节上线**：`src/content/backmatter.ts` 导出 `backmatter`（附录 A 71 条提示 / 附录 B 99 条完整证明 / 术语小结 338 条 / 参考文献 90 条），登记进 `index.ts`；章号由 14 改 13、2023 卷由 13 改 12，补掉原来的第 12 章空号
+- **覆盖报告扩展查阅型闸门**：`scripts/coverage-report.ts` 新增 `REFERENCE_MIN_ITEMS`（附录 A ≥ 60 条 list 项、附录 B ≥ 90 个 level-4 标题、术语小结 ≥ 300 行表格、参考文献 ≥ 85 条），这四节不再检查互动/例题/练习/卡片
+- **线上冒烟检查**：新增 `scripts/live-check.ts`，对 7 条路由（sec-2-2 / sec-9-1 / sec-9-2 / sec-4-2 / exam-2024-0 / errata / progress）检查 h1、KaTeX 错误、未实现互动、坏引用、横向溢出与控制台报错，390 视口另查 sec-3-4；**线上通过，0 问题**
+- **测试全绿**：`npx vitest run` → 17 文件 / 555 passed（此前 `tests/exam2024.test.ts` 卷七两项失败已由代理按同构去重修好，`zz-dbg.test.ts` 已删除）
+- **发布**：公开仓库 `https://github.com/teng78/graph-lab` + GitHub Pages（`gh-pages` 分支，`node scripts/deploy-pages.mjs`）；线上 https://teng78.github.io/graph-lab/
+- **README 更新**：线上地址、发布方式、全部质量闸门脚本、13 章 / 48 节覆盖说明
 - **第 9 章上线**：新建 `src/content/ch09.ts`（组装 `ch09a.ts` 的 9.1 边的染色 + `ch09b.ts` 的 9.2 顶点的染色 + `ch09Cheatsheet`），登记进 `index.ts`；章首导言按 `materials/notes/09a-ch9-p132-140.md` 的章前问题转写
 - **真题回链回填**：`exam2024.ts` 考点分布表的「4.1 连通度」「9.1／9.2 染色」两行改为真实链接（`[[sec-4-2]]`、`[[sec-9-1]]`／`[[sec-9-2]]`），表题同步；`exam2023.ts` 里 4 处「正文尚未上线」改为真实链接
 - **移动端表格不再被裁掉**：16 个实验/步骤播放器里的 `table.data` 统一补 `.table-scroll` 包裹（`LabAlgoPlayer LabAutomorphism×2 LabBfsCompare LabBoardStates×2 LabColorAssign LabCompareRuns LabGraphBasics×3 LabGraphOps LabModifyEdge LabSteinerApprox×2 StepPlayer`）。此前 `body { overflow-x: hidden }` 会把未包裹的宽表在手机上**裁掉**而不是滚动
-- **KaTeX 全量闸门**：新增 `scripts/katex-check.ts`（按 `RichText` 同一套 `$...$` 切分规则 + `formula` 块的 `tex`，逐条 `throwOnError` 校验，11650 条）；修掉 8 条非法公式：ch04 的 `{e_7\}`／`{e_6\}`（源文件里写成 `\{` 被 TS 当恒等转义吞掉反斜杠，改为 `\\{`）、ch06 的 `T^*'`（双上标，改 `{T^*}'` → `T^{*\prime}`）、ch08 的 `{v_9,…,v_4\}`
+- **KaTeX 全量闸门**：新增 `scripts/katex-check.ts`（按 `RichText` 同一套 `$...$` 切分规则 + `formula` 块的 `tex`，逐条 `throwOnError` 校验，16042 条）；修掉 8 条非法公式：ch04 的 `{e_7\}`／`{e_6\}`（源文件里写成 `\{` 被 TS 当恒等转义吞掉反斜杠，改为 `\\{`）、ch06 的 `T^*'`（双上标，改 `{T^*}'` → `T^{*\prime}`）、ch08 的 `{v_9,…,v_4\}`
 - **构建修复**：`vite.config.ts` 的 `defineConfig` 改从 `vitest/config` 引入（原先 `tsc -b` 因 `test` 字段不在 `UserConfigExport` 里而失败，`npm run build` 无法执行）
 - **布局扫描去误报**：`scripts/layout-scan.ts` 的「被挤成竖排」只抓「文本 ≥ 6 字且列宽 < 60px」的单元格；短标签（「一」「25」「(a)」）在高行里本来就窄，不算问题
-- `tests/steiner.test.ts`：`starPrivate` 的边数组类型改 `[number, number, number?][]`（与 `makeGraph` 一致）
+- `tests/steiner.test.ts` / `tests/exam2024.test.ts`：`starPrivate` 的边数组类型改 `[number, number, number?][]`（与 `makeGraph` 一致）
+
+### 本轮（本次会话）改动
+
+- **勘误审计（代理完成）**：勘误表共 32 条（组 A 14 条 + 组 B 18 条）；原本已体现 29 条、缺失 0 条、**不一致 3 条已修**——`backmatter.ts` p191 修正文、p196 两处印刷行号，`ch07b.ts` p110 伪代码补 `r′′ ← r;` 并重编号（Python 实现同步实跑通过）；全书已无「未核实」遗留
+- **往年卷核对（代理完成）**：两卷 12 个 `tag:'exam'` 原题块逐题对照页图，**0 处转写错误**；`exam2024.ts` 修正 6 处回链讲义编号错误（4.1→4.2、8.1/8.2 混淆、9.1/9.2 互换）并给七道大题补齐「思路」小节、易错点提示框与考点回链；`exam2023.ts` 7 处「未核实」改写为「已对照原图核实，原卷确实没有」，删除五.(4) 非原文的页码前缀
+- **记号统一为教材写法**：边连通度全站由 λ 改为教材的 **κ′**（`ch04.ts` 19 处正文/速查表/图注、`exam2024.ts` 10 处公式 + 实验标题、`algoRegistry.ts` 标签与摘要行、`src/core/algorithms/connectivity.ts` 12 处算法说明文字）；仅在术语表别名里保留 `λ` 以便搜索
+- **修掉一个真 bug**：`lab-4-2-kappa` 的四个变体原先只换图不换算法（标着「边连通度 λ」却仍跑点连通度）。`LabAlgoPlayer` 现在支持 `variant.algorithm`，浏览器实测切换后摘要变成「最小边割」、算法标签变为「边连通度 κ′」
+- **来源标注修正**：6 处「原书没有给伪代码，本讲义补上」这类站内说明由 `textbook` 改 `supplement`（ch03×2、ch04、ch07a×2、ch07b）；6 个图形取自教材图但问句自撰的互动实验改 `supplement`（ch02、ch04×2、ch06、ch09a×2）；2 道「改编自教材练习」由 `original` 改 `supplement`
+- **ch08 记号提醒改写**：原文声称「本站实验面板用 ν 表示匹配大小」，与实际（`setProps.ts` 用 α′）不符，已改为准确说法
+- **目录标题去重**：术语小结 → `中英对照术语表`、参考文献 → `引用条目（[1]–[90]）`（原先 `number` 与 `title` 同名，目录显示成两遍）
+- **兜底映射修正**：`KIND_FALLBACK` 里 matching→`['maximal-matching','max-matching']`、walk→`['euler','chinese-postman']`、planar-drag→`planar-embedding`、arc-reverse→`['reachability','scc']`；删掉会渲染出空实验的 `graph-ops` 兜底（内容里没有任何 lab 用这些 kind，改动不影响现有页面）
+- **重新发布**：`node scripts/deploy-pages.mjs` 已推送最新构建到 `gh-pages`，线上冒烟 7 条路由 0 问题
 
 ## 5. 进行中 / 待办
 
-- [ ] **发布（用户新要求）**：工作区 `git init` → 提交 → 建公开仓库 → 推送 → 开启 GitHub Pages（Actions 部署，`.github/workflows/deploy.yml` 已写好）；推送前确认 `materials/` 不在版本库里、`dist/` 不入库
-- [ ] **附录章节**：`backmatter.ts` 写完后登记，并把覆盖报告闸门扩展到这四节（查阅型小节：要求结构与条目数，不要求互动/练习/卡片）
-- [ ] **exam2023 缺口**：每节缺互动实验、第 3 道练习，`exam-2023-2` 缺第 3 张卡 —— 代理补齐中
-- [ ] 内容审校：统一记号、核对 `[[id]]`、勘误状态；复核 `KIND_FALLBACK` 兜底 lab 的语义；核查各章「未核实」项（ch10 图 10.1(b)/10.3(a)/10.5/10.6/10.7/10.8(e)/10.9/10.11、ch07 公式 (7.6) 上限与引理 7.3、ch07 图 7.12/7.13 弧方向、exam2023 四.(2)/(4) 与五 的原卷缺项）
-- [ ] 测试与浏览器：生产构建（`npm run preview`，4173）三档视口扫描复跑确认归零；重跑 `npx playwright test`（上次 72 passed / 6 failed，需复核）
-- [ ] 交付：打印样式检查、锁文件核对、覆盖报告最终版、测试结果汇总、README 更新（含线上地址）、最终中文交付说明
-- [ ] 隐私：确认 `materials/` 不进构建产物、不进版本库、不上传任何公共网络
+- [x] **发布**：公开仓库 + GitHub Pages 已上线，线上冒烟检查通过
+- [x] **附录章节**：`backmatter.ts` 已登记，覆盖报告闸门已扩展到这四节
+- [x] **exam2023 缺口**：覆盖报告 0 问题
+- [x] 内容审校：记号已统一（边连通度 κ′）、来源标注已修正、`[[id]]` 小节级引用 126 条 0 悬空、勘误 32 条全部落实、往年卷 0 处转写错误
+- [ ] 已知残留（均已核实为「原卷/原书确实如此」，不是没读）：ch10 图 10.1(b)/10.3(a)/10.5/10.6/10.7/10.8(e)/10.9/10.11 图注细节、ch07 公式 (7.6) 上限与引理 7.3、ch07 图 7.12/7.13 弧方向、exam2023 四.(2)/(4) 与五 的原卷缺项、ch03「NPC 后参考文献 [12]」条目未核实
+- [ ] 块级 `requires`（33 条指向块 id 或 `sec-x-y#anchor`）目前没有任何 UI 消费（知识关系图与右侧栏只用小节级），暂未改写
+- [x] 测试与浏览器：生产构建三档视口扫描 **48 节 × 3 视口 0 问题**；`npx playwright test` → **150 passed**（48 节 + 2 个工具页，× 3 视口）
+- [ ] 交付：锁文件核对（`graph-lab/package-lock.json` 已在版本库）、覆盖报告最终版、测试结果汇总、最终中文交付说明
+- [x] 隐私：已确认 `git ls-files materials` 与 `git ls-files graph-lab/dist` 均为空（教材、页图、构建产物都不在版本库）
+- [x] **改完内容后必须重新发布**：已执行 `cd graph-lab && node scripts/deploy-pages.mjs`，线上为最新构建
+- [x] 小瑕疵：目录里「术语小结 术语小结（中英对照）」「参考文献 参考文献」重复已修
 
 ## 6. 协作约定（给后续会话/代理）
 

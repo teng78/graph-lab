@@ -1,4 +1,4 @@
-// 第 4 章：块（边双连通分量）、点连通度 κ、边连通度 λ、最小割与割集校验。
+// 第 4 章：块（边双连通分量）、点连通度 κ、边连通度 κ′、最小割与割集校验。
 // 所有步骤都由真实算法产生并可重放；每一步都给出「为什么」。
 import {
   adjacency,
@@ -795,7 +795,7 @@ export function runVertexConnectivity(
 }
 
 // ---------------------------------------------------------------------------
-// 4.3 边连通度 λ(G)
+// 4.3 边连通度 κ′(G)
 // ---------------------------------------------------------------------------
 
 export interface EdgeConnectivityResult {
@@ -808,8 +808,8 @@ export interface EdgeConnectivityResult {
 }
 
 export const LAMBDA_PSEUDOCODE = [
-  '若图本身不连通：λ = 0（空集就是割）',
-  '方法一（最大流）：固定源点 s0，对每个 t ≠ s0 求单位容量网络的最大流，λ = 其最小值',
+  '若图本身不连通：κ′ = 0（空集就是割）',
+  '方法一（最大流）：固定源点 s0，对每个 t ≠ s0 求单位容量网络的最大流，κ′ = 其最小值',
   '方法二（暴力）：按 k = 0, 1, … 枚举大小为 k 的边集合，删掉后图不连通即为割',
   '最小割的边 = 残量网络中「一端可达、另一端不可达」的边',
 ];
@@ -863,12 +863,12 @@ export function runEdgeConnectivity(
     kind: 'init',
     codeLine: 1,
     title: `n = ${n}，m = ${m}，方法：${method === 'brute' ? '暴力枚举' : '最大流'}`,
-    why: 'λ 是「至少要删掉多少条边才能把图切断」；最小割等于最大流，所以可以用单位容量网络求。',
+    why: 'κ′ 是「至少要删掉多少条边才能把图切断」；最小割等于最大流，所以可以用单位容量网络求。',
     state: stateOf(),
   });
 
   if (n <= 1) {
-    const reason = `n = ${n}：图至多一个顶点，λ = 0`;
+    const reason = `n = ${n}：图至多一个顶点，κ′ = 0`;
     rec.push({ kind: 'done', codeLine: 1, title: '结论', why: reason, state: stateOf(reason) });
     return {
       steps: rec.steps,
@@ -912,7 +912,7 @@ export function runEdgeConnectivity(
           kind: 'k-fail',
           codeLine: 3,
           title: `大小 ${k} 的边集都不能切断图`,
-          why: `所有大小为 ${k} 的边集都失败，所以 λ > ${k}。`,
+          why: `所有大小为 ${k} 的边集都失败，所以 κ′ > ${k}。`,
           state: stateOf(),
         });
       }
@@ -921,8 +921,8 @@ export function runEdgeConnectivity(
     if (cut) for (const eid of cut) rec.addE(eid, 'cut');
     const reason =
       lambda === 0
-        ? 'λ = 0：图本身不连通，空集就是割'
-        : `λ = ${lambda}：删去 {${(cut ?? []).map(edgeName).join(', ')}} 后图被切断，更小的边集做不到`;
+        ? 'κ′ = 0：图本身不连通，空集就是割'
+        : `κ′ = ${lambda}：删去 {${(cut ?? []).map(edgeName).join(', ')}} 后图被切断，更小的边集做不到`;
     if (truncated) {
       rec.push({
         kind: 'truncated',
@@ -944,7 +944,7 @@ export function runEdgeConnectivity(
   // 最大流：固定源点 s0，对每个 t 求最小割
   const s0 = ids[0];
   if (componentCount(g) >= 2) {
-    const reason = 'λ = 0：图本身不连通，空集就是割';
+    const reason = 'κ′ = 0：图本身不连通，空集就是割';
     rec.push({ kind: 'done', codeLine: 1, title: '结论', why: reason, state: stateOf(reason) });
     return {
       steps: rec.steps,
@@ -986,8 +986,8 @@ export function runEdgeConnectivity(
   for (const eid of bestCut ?? []) rec.addE(eid, 'cut');
   const reason =
     best === 0
-      ? 'λ = 0：图不连通'
-      : `λ = ${best}：分离 ${name(s0)} 与 ${name(bestT ?? ids[1])} 至少要删 ${best} 条边，割为 {${(bestCut ?? []).map(edgeName).join(', ')}}`;
+      ? 'κ′ = 0：图不连通'
+      : `κ′ = ${best}：分离 ${name(s0)} 与 ${name(bestT ?? ids[1])} 至少要删 ${best} 条边，割为 {${(bestCut ?? []).map(edgeName).join(', ')}}`;
   rec.push({ kind: 'done', codeLine: 4, title: '结论', why: reason, state: stateOf(reason) });
   return {
     steps: rec.steps,

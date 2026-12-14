@@ -10,10 +10,11 @@ import { ch07 } from './ch07';
 import { ch08 } from './ch08';
 import { ch09 } from './ch09';
 import { ch10 } from './ch10';
+import { backmatter } from './backmatter';
 import { exam2023 } from './exam2023';
 import { exam2024 } from './exam2024';
 
-export const chapters: Chapter[] = [ch01, ch02, ch03, ch04, ch05, ch06, ch07, ch08, ch09, ch10, exam2024, exam2023];
+export const chapters: Chapter[] = [ch01, ch02, ch03, ch04, ch05, ch06, ch07, ch08, ch09, ch10, exam2024, exam2023, backmatter];
 
 export const sections: Section[] = chapters.flatMap((c) => c.sections);
 

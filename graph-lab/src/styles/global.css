@@ -1037,4 +1037,24 @@ pre.code .ln.active {
   details.fold > summary {
     display: none;
   }
+  /* 宽表在屏幕上靠 .table-scroll 横向滚动；打印时不能滚动，否则超出纸宽的列会被裁掉 */
+  .table-scroll {
+    overflow: visible;
+    max-width: none;
+  }
+  table.data {
+    width: 100%;
+    min-width: 0;
+  }
+  /* 伪代码/Python 在屏幕上横向滚动；打印时改为折行，否则长行右半截会印不出来 */
+  pre.code {
+    overflow: visible;
+  }
+  pre.code .ln {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  pre.code .ln > span:not(.no) {
+    min-width: 0;
+  }
 }

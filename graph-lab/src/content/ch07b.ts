@@ -231,20 +231,21 @@ if __name__ == '__main__':
     print('样例测试全部通过')
 `;
 
-/** 算法 7.4 福特-法尔克森算法。第 7、9 行按勘误表（印刷页 110）写成 r′′，避免覆盖共用的 r。 */
+/** 算法 7.4 福特-法尔克森算法。第 4 行按勘误表（印刷页 110，组 A）新增「r′′ ← r;」，第 7、9 行按勘误表（印刷页 110，组 B）写成 r′′，避免覆盖共用的 r。 */
 const FF_PSEUDOCODE = [
   '输入：流网络 G = ⟨V, A, c, s, t⟩',
   '初值：流 f 初值为零流',
   '1  while G_f 含 f 增广路 P do',
   '2  |   r ← min{ r(u,v) : ⟨u,v⟩ 是 P 经过的弧 };',
   '3  |   foreach ⟨u,v⟩ ∈ P 经过的所有弧 do',
-  '4  |   |   if ⟨v,u⟩ ∈ A then',
-  '5  |   |   |   r′ ← min{ f(⟨v,u⟩), r };',
-  '6  |   |   |   f(⟨v,u⟩) ← f(⟨v,u⟩) − r′;',
-  '7  |   |   |   r′′ ← r − r′;',
-  '8  |   |   if ⟨u,v⟩ ∈ A then',
-  '9  |   |   |   f(⟨u,v⟩) ← f(⟨u,v⟩) + r′′;',
-  '10 输出 ⟨f⟩;',
+  '4  |   |   r′′ ← r;',
+  '5  |   |   if ⟨v,u⟩ ∈ A then',
+  '6  |   |   |   r′ ← min{ f(⟨v,u⟩), r };',
+  '7  |   |   |   f(⟨v,u⟩) ← f(⟨v,u⟩) − r′;',
+  '8  |   |   |   r′′ ← r − r′;',
+  '9  |   |   if ⟨u,v⟩ ∈ A then',
+  '10 |   |   |   f(⟨u,v⟩) ← f(⟨u,v⟩) + r′′;',
+  '11 输出 ⟨f⟩;',
 ];
 
 const FF_PYTHON = `def residual(cap, f, u, v):
@@ -285,17 +286,17 @@ def ford_fulkerson(vertices, cap, s, t):
         path.reverse()
         r = min(residual(cap, f, u, v) for (u, v) in path)
 
-        # 第 3~9 行：先减反向弧，再把剩下的加到正向弧上
-        # 注意：r 在整条增广路上是同一个值，不能被第 7 行覆盖（印刷页 110 的勘误）
+        # 第 3~10 行：先减反向弧，再把剩下的加到正向弧上
+        # 注意：r 在整条增广路上是同一个值，不能被原书第 7 行覆盖（印刷页 110 的勘误）；
+        # 勘误后第 4 行先把 r2 置为 r，第 8 行才按需改成 r − r1。
         for (u, v) in path:
+            r2 = r  # 第 4 行：r′′ ← r;
             if (v, u) in cap:
                 r1 = min(f[(v, u)], r)
                 f[(v, u)] -= r1
-                r2 = r - r1
-            else:
-                r2 = r
+                r2 = r - r1  # 第 8 行：r′′ ← r − r′;
             if (u, v) in cap:
-                f[(u, v)] += r2
+                f[(u, v)] += r2  # 第 10 行：f(⟨u,v⟩) ← f(⟨u,v⟩) + r′′;
 
     value = sum(f[a] for a in cap if a[0] == s) - sum(f[a] for a in cap if a[1] == s)
     return value, f
@@ -482,7 +483,7 @@ const sec74: Section = {
     {
       kind: 'p',
       text: '如何计算有向图中两个顶点间的距离？如何计算有向图中一个顶点和所有顶点间的距离？这些问题可以通过扩展 BFS 算法解决，作为练习留给读者自己编程实现（练习 7.14–7.16）。**原书 7.4.2 节没有给带编号的伪代码**，下面按这句话补一个参考实现，标注为补充内容。',
-      source: { tag: 'textbook', page: 104 },
+      source: { tag: 'supplement', page: 104 },
     },
     {
       kind: 'algorithm',
@@ -986,7 +987,7 @@ const sec75: Section = {
         '流网络是简单有向图，$s\\ne t$，容量 $c(a)\\ge 0$',
         '初值：流 $f$ 初值为零流（零流一定是可行流）',
         '教材用**适用于有向图的 DFS** 在剩余网络 $G_f$ 中找增广路；本站实验里的 `max-flow` 是 BFS 版本（Edmonds–Karp），见印刷页 111「课外阅读」',
-        '第 1 次印刷的第 7、9 行有勘误：整条增广路共用同一个可增量 $r$，不能被第 7 行覆盖；本讲义与参考实现都写成 $r\'\'$',
+        '第 1 次印刷的第 7、9 行有勘误：整条增广路共用同一个可增量 $r$，不能被第 7 行覆盖；本讲义与参考实现都写成 $r\'\'$，并在第 4 行先令 $r\'\'\\leftarrow r$',
       ],
       invariant:
         '每轮 while 循环开始前 $f$ 都是可行流；每轮结束后 $f$ 仍是可行流，且 $\\mathrm{val}(f)$ 严格增加，增加量等于该轮增广路的可增量。',
@@ -1002,7 +1003,7 @@ const sec75: Section = {
         tag: 'textbook',
         page: 110,
         bookRef: '算法 7.4',
-        errata: '第 1 次印刷第 7 行「r ← r − r′」应为「r′′ ← r − r′」，第 9 行「+ r」应为「+ r′′」；详见本节勘误块。',
+        errata: '第 1 次印刷第 7 行「r ← r − r′」应为「r′′ ← r − r′」，第 9 行「+ r」应为「+ r′′」；另按勘误在第 4 行上方新增「r′′ ← r;」。详见本节勘误块。',
       },
     },
     {
@@ -1021,21 +1022,25 @@ const sec75: Section = {
         },
         {
           page: 110,
-          location: '算法 7.4 第 7 行与第 9 行',
+          location: '算法 7.4 第 7 行与第 9 行（原书第 1 次印刷的行号）',
           applicable: true,
           printed: '第 7 行「r ← r − r′;」，第 9 行「f(⟨u,v⟩) ← f(⟨u,v⟩) + r;」',
           corrected: '第 7 行「r′′ ← r − r′;」，第 9 行「f(⟨u,v⟩) ← f(⟨u,v⟩) + r′′;」',
-          affects: ['本节算法 7.4 的伪代码', '本节 Python 参考实现', '本节考点速览的易错条'],
+          affects: [
+            '本节算法 7.4 的伪代码（新增第 4 行后，这两行在本站伪代码中位于第 8 行与第 10 行）',
+            '本节 Python 参考实现',
+            '本节考点速览的易错条',
+          ],
           status: 'verified',
         },
         {
           page: 110,
-          location: '算法 7.4 第 4 行上方',
-          applicable: false,
+          location: '算法 7.4 第 4 行上方（新增一行）',
+          applicable: true,
           printed: '第 4 行是「if ⟨v,u⟩ ∈ A then」，其上方没有「r′′ ← r;」这一行',
-          corrected: '该处增加一行「r′′ ← r;」（对应勘误表中的另一版本，本册印刷不适用）',
-          affects: [],
-          status: 'not-applicable',
+          corrected: '在第 4 行上方增加一行「r′′ ← r;」',
+          affects: ['本节算法 7.4 的伪代码（第 4 行新增，已按勘误书写）', '本节 Python 参考实现', '本节印刷页 109 说明段引用的行号（第 5~7 行、第 4、8~10 行）'],
+          status: 'verified',
         },
       ],
     },
@@ -1108,7 +1113,7 @@ const sec75: Section = {
           basis: '零流定义 + [[def-residual-network|剩余容量定义]]',
         },
         {
-          text: '增广路的可增量 $r$ 是若干整数的最小值，仍是整数；于是第 5~9 行的 $r\'$、$r\'\'$ 也都是整数，更新后的 $f$ 仍是整数流。',
+          text: '增广路的可增量 $r$ 是若干整数的最小值，仍是整数；于是第 4~10 行的 $r\'$、$r\'\'$ 也都是整数，更新后的 $f$ 仍是整数流。',
           basis: '[[def-augmenting-path|可增量定义]] + [[algo-7-4-ff|算法 7.4]]',
         },
         {

@@ -786,7 +786,7 @@ const sec71: Section = {
     {
       kind: 'p',
       text: '7.1 节只给出了这些量的**定义**，把实现留作练习（练习 7.3 要求扩展邻接矩阵与邻接表的实现）。下面按定义给出一个参考实现，标注为补充内容。',
-      source: { tag: 'textbook', page: 94 },
+      source: { tag: 'supplement', page: 94 },
     },
     {
       kind: 'algorithm',
@@ -1229,7 +1229,7 @@ const sec72: Section = {
     {
       kind: 'p',
       text: '教材练习 7.3（p96）要求「扩展你已经编程实现的基于二维数组和邻接表的图的邻接矩阵表示：实现的数据结构可表示任意的有向图，并支持各种基本操作」。下面按定义给出一个最小可用的参考实现，标注为补充内容。',
-      source: { tag: 'textbook', page: 96 },
+      source: { tag: 'supplement', page: 96 },
     },
     {
       kind: 'algorithm',

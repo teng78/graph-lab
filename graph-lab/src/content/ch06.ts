@@ -1399,7 +1399,7 @@ const sec62: Section = {
         allowed: ALLOWED,
         start: 'v3',
         params: { algorithm: 'prim' },
-        source: { tag: 'textbook', page: 79, bookRef: '图 6.6' },
+        source: { tag: 'supplement', page: 79, bookRef: '图 6.6' },
       },
     },
     {

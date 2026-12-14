@@ -1184,7 +1184,7 @@ const sec31: Section = {
     {
       kind: 'p',
       text: '如何判定一个图是否为树？根据定理 3.2，只需判定该图是否连通，并比较图的阶和边数。**原书 3.1.2 节只给出这一句说明，没有带编号的伪代码**，把实现作为练习 3.8 留给读者。下面按这句话给出一个参考实现，标注为补充内容。',
-      source: { tag: 'textbook', page: 33 },
+      source: { tag: 'supplement', page: 33 },
     },
     {
       kind: 'algorithm',
@@ -2459,7 +2459,7 @@ const sec34: Section = {
     {
       kind: 'p',
       text: '原书在「NPC」后印有参考文献上标 [12]。**该文献条目未核实**。由于原书 3.4.2 节只说明问题复杂度属于 NPC、**没有给出带编号的伪代码**，下面给出一个与本站实验一致的小规模精确算法，标注为补充内容。',
-      source: { tag: 'textbook', page: 45, verified: false },
+      source: { tag: 'supplement', page: 45, verified: false },
     },
     {
       kind: 'algorithm',

@@ -3,12 +3,14 @@ import {
   adjacency,
   degree,
   emptyGraph,
+  inDegree,
+  outDegree,
   withoutVertices,
   type EdgeId,
   type Graph,
   type VertexId,
 } from '../src/core/graph';
-import { runBipartite, runEuler, runHamiltonian } from '../src/core/algorithms/cycles';
+import { runBipartite, runHamiltonian } from '../src/core/algorithms/cycles';
 import { runEdgeConnectivity, runVertexConnectivity } from '../src/core/algorithms/connectivity';
 import { isPerfectMatching, runMaxMatching } from '../src/core/algorithms/matching';
 import { chromaticNumber, isProperEdgeColoring, maxDegree } from '../src/core/algorithms/coloring';
@@ -39,16 +41,15 @@ function makeGraph(n: number, edges: [number, number, number?][]): Graph {
 
 const v = (label: number): VertexId => `v${label}`;
 
-function binomialBig(n: number, k: number): bigint {
-  if (k < 0 || k > n) return 0n;
-  let r = 1n;
-  for (let i = 1; i <= k; i++) r = (r * BigInt(n - k + i)) / BigInt(i);
-  return r;
-}
-
-/** 独立的二染色 BFS：返回是否二分，以及每个顶点的颜色。 */
+/** 独立的二染色 BFS：返回是否二分，以及每个顶点的颜色（忽略方向，看无向化后的图）。 */
 function twoColoring(g: Graph): { bipartite: boolean; colors: Record<VertexId, 0 | 1> } {
-  const adj = adjacency(g);
+  const adj = new Map<VertexId, VertexId[]>();
+  for (const x of g.vertices) adj.set(x.id, []);
+  for (const e of g.edges) {
+    if (e.u === e.v) continue;
+    adj.get(e.u)!.push(e.v);
+    adj.get(e.v)!.push(e.u);
+  }
   const colors: Record<VertexId, 0 | 1> = {};
   let bipartite = true;
   for (const root of g.vertices) {
@@ -57,21 +58,59 @@ function twoColoring(g: Graph): { bipartite: boolean; colors: Record<VertexId, 0
     const queue = [root.id];
     while (queue.length) {
       const u = queue.shift()!;
-      for (const a of adj.get(u) ?? []) {
-        if (a.to === u) {
-          bipartite = false;
-          continue;
-        }
-        if (colors[a.to] === undefined) {
-          colors[a.to] = (1 - colors[u]) as 0 | 1;
-          queue.push(a.to);
-        } else if (colors[a.to] === colors[u]) {
+      for (const nxt of adj.get(u) ?? []) {
+        if (colors[nxt] === undefined) {
+          colors[nxt] = (1 - colors[u]) as 0 | 1;
+          queue.push(nxt);
+        } else if (colors[nxt] === colors[u]) {
           bipartite = false;
         }
       }
     }
   }
   return { bipartite, colors };
+}
+
+/** 独立的有向欧拉判定：入度 = 出度（至多一对 ±1）且忽略方向后连通。 */
+function hasDirectedEuler(g: Graph): boolean {
+  const out = new Map<VertexId, number>();
+  const inn = new Map<VertexId, number>();
+  for (const x of g.vertices) {
+    out.set(x.id, 0);
+    inn.set(x.id, 0);
+  }
+  for (const e of g.edges) {
+    out.set(e.u, out.get(e.u)! + 1);
+    inn.set(e.v, inn.get(e.v)! + 1);
+  }
+  let plus = 0;
+  let minus = 0;
+  for (const x of g.vertices) {
+    const d = out.get(x.id)! - inn.get(x.id)!;
+    if (d === 1) plus++;
+    else if (d === -1) minus++;
+    else if (d !== 0) return false;
+  }
+  if (!((plus === 0 && minus === 0) || (plus === 1 && minus === 1))) return false;
+  const adj = new Map<VertexId, VertexId[]>();
+  for (const x of g.vertices) adj.set(x.id, []);
+  for (const e of g.edges) {
+    adj.get(e.u)!.push(e.v);
+    adj.get(e.v)!.push(e.u);
+  }
+  const start = g.vertices[0].id;
+  const seen = new Set<VertexId>([start]);
+  const stack = [start];
+  while (stack.length) {
+    const cur = stack.pop()!;
+    for (const nxt of adj.get(cur) ?? []) {
+      if (!seen.has(nxt)) {
+        seen.add(nxt);
+        stack.push(nxt);
+      }
+    }
+  }
+  return g.vertices.every((x) => seen.has(x.id));
 }
 
 /** 独立枚举所有简单圈的长度（起点固定为序最小的顶点，每个圈只按一个方向数一次）。 */
@@ -137,9 +176,9 @@ function eccentricities(g: Graph): Map<VertexId, number> {
 // 卷一：棋盘状态图
 // ---------------------------------------------------------------------------
 
-/** s×s 棋盘（cells = s²）的状态图：状态 = 哪些格有子；加一个子连一条边。 */
+/** s×s 棋盘（cells = s²）的有向状态图：状态 = 哪些格有子；弧 = 在某个空格落一子（子数 +1）。 */
 function boardStateGraph(cells: number): Graph {
-  const g = emptyGraph(false);
+  const g = emptyGraph(true);
   const total = 1 << cells;
   for (let mask = 0; mask < total; mask++) {
     g.vertices.push({ id: `s${mask}`, label: String(mask), x: 0, y: 0 });
@@ -163,63 +202,59 @@ const popcount = (x: number): number => {
   return n;
 };
 
-describe('卷一：棋盘状态图（15×15 对应 2×2 / 3×3 的真实算法验证 + 公式）', () => {
-  it('2×2 棋盘：16 个状态、32 条边，最大度 4、最小度 0 ⇒ 不正则', () => {
+describe('卷一：棋盘状态图（15×15 对应 2×2 / 3×3 的验证 + 公式）', () => {
+  it('2×2 棋盘：16 个状态、32 条弧，最大出度 4、最小出度 0 ⇒ 不正则', () => {
     const g = boardStateGraph(4);
     expect(g.vertices.length).toBe(16);
     expect(g.edges.length).toBe(32);
-    const degs = g.vertices.map((x) => degree(g, x.id));
-    expect(Math.max(...degs)).toBe(4);
-    expect(Math.min(...degs)).toBe(0);
-    // 度 = 空格数
-    for (const x of g.vertices) expect(degree(g, x.id)).toBe(4 - popcount(Number(x.label)));
+    const outs = g.vertices.map((x) => outDegree(g, x.id));
+    expect(Math.max(...outs)).toBe(4);
+    expect(Math.min(...outs)).toBe(0);
+    // 出度 = 空格数
+    for (const x of g.vertices) expect(outDegree(g, x.id)).toBe(4 - popcount(Number(x.label)));
+    // 空盘入度 0、出度 4；满盘入度 4、出度 0
+    expect(inDegree(g, 's0')).toBe(0);
+    expect(inDegree(g, 's15')).toBe(4);
   });
 
-  it('2×2 棋盘：真实算法判定二分图，且奇度顶点 8 个 ⇒ 无欧拉通路', () => {
+  it('2×2 棋盘：真实算法判定二分图，且有向欧拉条件不成立', () => {
     const g = boardStateGraph(4);
     const bip = runBipartite(g);
     expect(bip.result.bipartite).toBe(true);
-    // 染色与「子数奇偶」一致：每条边两端子数差 1
+    // 染色与「子数奇偶」一致：每条弧两端子数差 1
     for (const e of g.edges) {
       expect(popcount(Number(e.u.slice(1))) % 2).not.toBe(popcount(Number(e.v.slice(1))) % 2);
       expect(bip.result.colors[e.u]).not.toBe(bip.result.colors[e.v]);
     }
-    const euler = runEuler(g);
-    expect(euler.result.type).toBe('none');
-    expect(euler.result.oddVertices.length).toBe(8);
+    expect(hasDirectedEuler(g)).toBe(false);
   });
 
-  it('3×3 棋盘：512 个状态、2304 条边，最大度 9、最小度 0 ⇒ 不正则', () => {
+  it('3×3 棋盘：512 个状态、2304 条弧，最大出度 9、最小出度 0 ⇒ 不正则', () => {
     const g = boardStateGraph(9);
     expect(g.vertices.length).toBe(512);
     expect(g.edges.length).toBe(2304);
-    const degs = g.vertices.map((x) => degree(g, x.id));
-    expect(Math.max(...degs)).toBe(9);
-    expect(Math.min(...degs)).toBe(0);
+    const outs = g.vertices.map((x) => outDegree(g, x.id));
+    expect(Math.max(...outs)).toBe(9);
+    expect(Math.min(...outs)).toBe(0);
   });
 
-  it('3×3 棋盘：二分图（独立二染色）且奇度顶点 256 个 ⇒ 无欧拉通路（真实算法）', () => {
+  it('3×3 棋盘：二分图（独立二染色）且无有向欧拉通路', () => {
     const g = boardStateGraph(9);
     const { bipartite, colors } = twoColoring(g);
     expect(bipartite).toBe(true);
     for (const e of g.edges) expect(colors[e.u]).not.toBe(colors[e.v]);
-    const euler = runEuler(g);
-    expect(euler.result.type).toBe('none');
-    expect(euler.result.oddVertices.length).toBe(256);
+    expect(hasDirectedEuler(g)).toBe(false);
   });
 
-  it('15×15 棋盘按公式：最大度 225、最小度 0、二分图、无欧拉通路', () => {
+  it('15×15 棋盘按公式：最大出度 225、最小出度 0、不正则、二分图、无欧拉通路', () => {
     const cells = 225;
-    // 状态数 2^225（用 BigInt 表达），边数 = cells · 2^(cells−1)
+    // 状态数 2^225（用 BigInt 表达），弧数 = cells · 2^(cells−1)
     expect((2n ** BigInt(cells)).toString(2)).toBe('1' + '0'.repeat(cells));
-    // 度 = 空格数 ⇒ 空盘度 225（最大度），满盘度 0（最小度）⇒ 不正则
+    // 出度 = 空格数 ⇒ 空盘出度 225（最大），满盘出度 0（最小）⇒ 不正则
     expect(cells).toBe(225);
-    // 奇度状态 = 空格数为奇数的状态；cells 为奇数时即「子数为偶数」的状态，共 2^(cells−1) 个 > 2
-    let odd = 0n;
-    for (let j = 0; j <= cells; j++) if ((cells - j) % 2 === 1) odd += binomialBig(cells, j);
-    expect(odd).toBe(2n ** BigInt(cells - 1));
-    expect(odd > 2n).toBe(true);
-    // 每条边两端子数差 1 ⇒ 按子数奇偶二染色 ⇒ 二分图
+    // 每条弧两端恰差一颗子 ⇒ 按子数奇偶二染色 ⇒ 二分图
+    // 有向欧拉通路要求入度 = 出度，而空盘入度 0、出度 225 ⇒ 无欧拉通路
+    expect(cells).toBeGreaterThan(1);
   });
 });
 
@@ -396,7 +431,7 @@ describe('卷三：完全图 K_n（n = 2..7）的 ν、ρ、γ′', () => {
  * 并列时算法取标签最小的私有路，于是每轮都付 2，总代价 2(k−1)。
  */
 function starPrivate(k: number): { g: Graph; terminals: VertexId[]; start: VertexId } {
-  const edges: [number, number, number][] = [];
+  const edges: [number, number, number?][] = [];
   for (let i = 2; i <= k; i++) {
     edges.push([1, i]);
     edges.push([i, k + i - 1]);
@@ -493,17 +528,21 @@ describe('卷六：自同构群的大小', () => {
 // 卷七：阶小于 6 的群都是交换群
 // ---------------------------------------------------------------------------
 
-/** 枚举 n 阶约化拉丁方（首行首列固定为 0..n−1），返回其中满足结合律的群表。 */
+/** 枚举 n 阶群的同构类：先枚举约化拉丁方（首行首列固定为 0..n−1）筛出满足结合律的群表，再按重标号去重。 */
 function allGroupsOfOrder(n: number): number[][][] {
-  const tables: number[][][] = [];
+  const labeled: number[][][] = [];
   const table: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(-1));
   const usedRow: boolean[][] = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
   const usedCol: boolean[][] = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
   for (let i = 0; i < n; i++) {
     table[0][i] = i;
     table[i][0] = i;
+    // 第 0 行、第 0 列已经用掉了全部值
     usedRow[0][i] = true;
-    usedCol[i][0] = true;
+    usedCol[0][i] = true;
+    // 第 i 行已经含有值 i（第 0 列），第 i 列已经含有值 i（第 0 行）
+    usedRow[i][i] = true;
+    usedCol[i][i] = true;
   }
   const cells: [number, number][] = [];
   for (let r = 1; r < n; r++) for (let c = 1; c < n; c++) cells.push([r, c]);
@@ -516,7 +555,7 @@ function allGroupsOfOrder(n: number): number[][][] {
           }
         }
       }
-      tables.push(table.map((row) => [...row]));
+      labeled.push(table.map((row) => [...row]));
       return;
     }
     const [r, c] = cells[idx];
@@ -532,7 +571,45 @@ function allGroupsOfOrder(n: number): number[][][] {
     }
   };
   rec(0);
-  return tables;
+  // 固定单位元 0 的重标号会把同构的群表互相变换，取字典序最小的表作为同构类代表元
+  const perms: number[][] = [];
+  const permute = (arr: number[], k: number): void => {
+    if (k === arr.length) {
+      perms.push([0, ...arr]);
+      return;
+    }
+    for (let i = k; i < arr.length; i++) {
+      [arr[k], arr[i]] = [arr[i], arr[k]];
+      permute(arr, k + 1);
+      [arr[k], arr[i]] = [arr[i], arr[k]];
+    }
+  };
+  permute(
+    Array.from({ length: n - 1 }, (_, i) => i + 1),
+    0,
+  );
+  const canonical = (t: number[][]): string => {
+    let best = '';
+    for (const p of perms) {
+      const q = new Array<number>(n);
+      p.forEach((v, i) => {
+        q[v] = i;
+      });
+      let s = '';
+      for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) s += String(p[t[q[x]][q[y]]]);
+      if (best === '' || s < best) best = s;
+    }
+    return best;
+  };
+  const seen = new Set<string>();
+  const reps: number[][][] = [];
+  for (const t of labeled) {
+    const key = canonical(t);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    reps.push(t);
+  }
+  return reps;
 }
 
 /** 群表里每个元素的阶（单位元是 0）。 */

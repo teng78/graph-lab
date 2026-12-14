@@ -1635,7 +1635,7 @@ const sec23: Section = {
         graph: G_FIG211,
         allowed: ALLOWED,
         start: 'v1',
-        source: { tag: 'textbook', page: 27, bookRef: '图 2.11' },
+        source: { tag: 'supplement', page: 27, bookRef: '图 2.11' },
       },
     },
     {

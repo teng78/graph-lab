@@ -13,6 +13,15 @@ import type { Block, Section } from '../src/content/types';
 
 const implementedKinds = new Set<string>(IMPLEMENTED_KINDS);
 
+// 查阅型小节（附录 A/B、术语小结、参考文献）：原书就是查阅材料，没有互动、练习与复习卡。
+// 改为检查条目数下限，避免把「查阅」误判成「缺内容」。
+const REFERENCE_MIN_ITEMS: Record<string, { min: number; what: string; count: (b: Block) => number }> = {
+  'appendix-a': { min: 60, what: '条思考题提示', count: (b) => (b.kind === 'list' ? b.items.length : 0) },
+  'appendix-b': { min: 90, what: '条完整证明', count: (b) => (b.kind === 'heading' && b.level === 4 ? 1 : 0) },
+  glossary: { min: 300, what: '条中英对照', count: (b) => (b.kind === 'table' ? b.rows.length : 0) },
+  references: { min: 85, what: '条参考文献', count: (b) => (b.kind === 'list' ? b.items.length : 0) },
+};
+
 const problems: string[] = [];
 const warnings: string[] = [];
 const seenIds = new Map<string, string>();
@@ -64,6 +73,7 @@ interface Row {
   page: number;
   counts: Record<string, number>;
   labs: string[];
+  items: number;
   hasReview: boolean;
   sourceTags: Record<string, number>;
   errata: number;
@@ -146,6 +156,8 @@ for (const ch of chapters) {
       (n, b) => n + b.cards.length,
       0,
     );
+    const refSpec = REFERENCE_MIN_ITEMS[sec.id];
+    const items = refSpec ? sec.blocks.reduce((n, b) => n + refSpec.count(b), 0) : 0;
     // 往年卷的「每题精讲」小节按题目组织，不要求考点速览与完整例题
     const isExam = sec.id.startsWith('exam-');
     // 「整卷审阅」是目录页：互动/练习/复习卡都在每题精讲里，这里改为更强的结构检查
@@ -157,11 +169,15 @@ for (const ch of chapters) {
         if (!text.includes(`[[${sib.id}`)) issues.push(`整卷审阅没有链接到同章小节 ${sib.id}`);
       }
     }
-    if (!hasReview && !isExam && !isOverview) issues.push('缺少「考点速览」callout');
-    if (!labs.length && !isOverview) issues.push('没有互动实验');
-    if (!(counts.example ?? 0) && !isExam && !isOverview) issues.push('没有完整例题');
-    if (ex < 3 && !isOverview) issues.push(`原创练习只有 ${ex} 道（要求 3 道）`);
-    if (cards < 3 && !isOverview) issues.push(`复习卡只有 ${cards} 张（要求 3 张）`);
+    if (refSpec) {
+      if (items < refSpec.min) issues.push(`条目只有 ${items} ${refSpec.what}（要求 ≥ ${refSpec.min}）`);
+    } else {
+      if (!hasReview && !isExam && !isOverview) issues.push('缺少「考点速览」callout');
+      if (!labs.length && !isOverview) issues.push('没有互动实验');
+      if (!(counts.example ?? 0) && !isExam && !isOverview) issues.push('没有完整例题');
+      if (ex < 3 && !isOverview) issues.push(`原创练习只有 ${ex} 道（要求 3 道）`);
+      if (cards < 3 && !isOverview) issues.push(`复习卡只有 ${cards} 张（要求 3 张）`);
+    }
     for (const r of badRefs) issues.push(`坏引用 [[${r}]]`);
     for (const i of issues) problems.push(`${sec.id}：${i}`);
 
@@ -172,6 +188,7 @@ for (const ch of chapters) {
       page: sec.page,
       counts,
       labs,
+      items,
       hasReview,
       sourceTags,
       errata,
@@ -215,6 +232,20 @@ lines.push('## 各节互动');
 lines.push('');
 for (const r of rows) {
   lines.push(`- **${r.number} ${r.title}**：${r.labs.length ? r.labs.join('、') : '无'}`);
+}
+lines.push('');
+lines.push('## 查阅型小节条目数');
+lines.push('');
+const refRows = rows.filter((r) => REFERENCE_MIN_ITEMS[r.id]);
+if (refRows.length) {
+  lines.push('| 小节 | 条目数 | 要求 |');
+  lines.push('|---|---|---|');
+  for (const r of refRows) {
+    const spec = REFERENCE_MIN_ITEMS[r.id];
+    lines.push(`| ${r.number} ${r.title} | ${r.items} | ≥ ${spec.min} ${spec.what} |`);
+  }
+} else {
+  lines.push('- 无');
 }
 lines.push('');
 lines.push('## 来源标注分布');

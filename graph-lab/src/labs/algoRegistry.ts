@@ -334,13 +334,13 @@ export const ALGORITHMS: Record<string, AlgoEntry> = {
 
   'edge-connectivity': {
     name: 'edge-connectivity',
-    label: '边连通度 λ',
+    label: '边连通度 κ′',
     run: (g) => runEdgeConnectivity(g) as AnyRun,
     summarize: (g, r) => {
       const x = r as EdgeConnectivityResult;
       const n = names(g);
       return [
-        row('λ', x.status === 'ok' ? String(x.lambda) : '未求解'),
+        row('κ′', x.status === 'ok' ? String(x.lambda) : '未求解'),
         row('最小边割', x.cut ? n.edges(x.cut) : '无'),
         row('方法', x.method === 'flow' ? '最大流' : '枚举'),
         row('说明', x.reason),

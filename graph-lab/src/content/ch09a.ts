@@ -559,7 +559,7 @@ export const sec91: Section = {
         graph: G91B,
         allowed: ALLOWED_SIMPLE,
         params: { component: 'color-assign', mode: 'edge', colors: 6 },
-        source: { tag: 'textbook', page: 132, bookRef: '图 9.1(b)' },
+        source: { tag: 'supplement', page: 132, bookRef: '图 9.1(b)' },
       },
     },
     {
@@ -1252,7 +1252,7 @@ export const sec91: Section = {
         graph: G91B,
         allowed: ALLOWED_SIMPLE,
         params: { property: 'matching' },
-        source: { tag: 'textbook', page: 133, bookRef: '9.1 节导言' },
+        source: { tag: 'supplement', page: 133, bookRef: '9.1 节导言' },
       },
     },
     {

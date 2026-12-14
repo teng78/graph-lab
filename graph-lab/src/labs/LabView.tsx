@@ -34,19 +34,18 @@ export const KIND_FALLBACK: Partial<
   Record<LabSpec['kind'], { algorithm?: string; algorithms?: string[]; property?: string; component?: string }>
 > = {
   blocks: { algorithm: 'blocks' },
-  matching: { algorithm: 'max-matching' },
+  matching: { algorithms: ['maximal-matching', 'max-matching'] },
   flow: { algorithm: 'max-flow' },
   bipartite: { algorithm: 'bipartite' },
-  walk: { algorithm: 'euler' },
+  walk: { algorithms: ['euler', 'chinese-postman'] },
   'color-order': { algorithm: 'compare-colorings' },
-  'planar-drag': { algorithm: 'planarity-test' },
-  'arc-reverse': { algorithm: 'scc' },
+  'planar-drag': { algorithm: 'planar-embedding' },
+  'arc-reverse': { algorithms: ['reachability', 'scc'] },
   'euler-hamilton': { algorithms: ['euler', 'hamiltonian'] },
   'postman-tsp': { algorithms: ['chinese-postman', 'tsp-exact'] },
   'weight-edit': { algorithms: ['dijkstra', 'kruskal'] },
   'set-select': { property: 'independent-set' },
   'graph-sync': { component: 'graph-basics' },
-  'graph-ops': { component: 'graph-ops' },
 };
 
 export function LabView({ spec, sectionId }: { spec: LabSpec; sectionId: string }) {

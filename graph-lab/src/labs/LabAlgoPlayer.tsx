@@ -16,15 +16,16 @@ interface Variant {
   graph: GraphSpec;
   start?: string;
   target?: string;
+  algorithm?: string;
 }
 
 export function LabAlgoPlayer({ spec }: LabProps) {
-  const algoName = (spec.params?.algorithm as string) ?? 'dfs';
-  const entry = getAlgo(algoName);
   const variants = (spec.params?.variants as Variant[] | undefined) ?? [];
 
   const [variantIndex, setVariantIndex] = React.useState(0);
   const variant = variants[variantIndex];
+  const algoName = variant?.algorithm ?? (spec.params?.algorithm as string) ?? 'dfs';
+  const entry = getAlgo(algoName);
   const initial = React.useMemo(
     () => specToGraph(variant?.graph ?? spec.graph),
     [variant, spec.graph],

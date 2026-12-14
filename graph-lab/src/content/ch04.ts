@@ -244,7 +244,7 @@ const G_QUIZ41: GraphSpec = {
   ],
 };
 
-/** 原创练习图（ex-4-2-b）：3 正则图，κ = λ = 2 < δ = 3。 */
+/** 原创练习图（ex-4-2-b）：3 正则图，κ = κ′ = 2 < δ = 3。 */
 const G_3REG: GraphSpec = {
   vertices: [
     { label: '1', x: 130, y: 160 },
@@ -481,8 +481,8 @@ def edge_connectivity(n, edges):
 # 自测：图 4.5、图 4.6（顶点 v1..v8 记作 0..7）
 G45 = [(0, 1), (0, 2), (1, 2), (2, 3), (3, 5), (4, 5), (2, 4)]
 G46 = [(0, 1), (1, 2), (2, 4), (0, 5), (1, 3), (3, 6), (3, 4), (5, 6), (6, 7), (7, 4)]
-print('图 4.5：κ =', vertex_connectivity(6, G45), ' λ =', edge_connectivity(6, G45))
-print('图 4.6：κ =', vertex_connectivity(8, G46), ' λ =', edge_connectivity(8, G46))
+print('图 4.5：κ =', vertex_connectivity(6, G45), ' κ′ =', edge_connectivity(6, G45))
+print('图 4.6：κ =', vertex_connectivity(8, G46), ' κ′ =', edge_connectivity(8, G46))
 print('图 4.6 分离 v1、v5：最小点割 =', min_vertex_cut(8, G46, 0, 4),
       ' 最小边割 =', min_edge_cut(8, G46, 0, 4))
 assert (vertex_connectivity(6, G45), edge_connectivity(6, G45)) == (1, 2)
@@ -512,7 +512,7 @@ const LAB_4_1_GUESS: LabSpec = {
       { kind: 'edge', key: 'v1-v2', note: '对照组：4 阶圈内部的边' },
     ],
   },
-  source: { tag: 'textbook', page: 47, bookRef: '图 4.2' },
+  source: { tag: 'supplement', page: 47, bookRef: '图 4.2' },
 };
 
 const LAB_4_1_BLOCKS: LabSpec = {
@@ -533,7 +533,7 @@ const LAB_4_1_BLOCKS: LabSpec = {
     ],
   },
   algorithmId: 'algo-4-1',
-  source: { tag: 'textbook', page: 50, bookRef: '图 4.4' },
+  source: { tag: 'supplement', page: 50, bookRef: '图 4.4' },
 };
 
 const LAB_4_1_MODIFY: LabSpec = {
@@ -685,7 +685,7 @@ const EX_4_1_C: Exercise = {
   ],
   solution:
     '把每家公司的航线网络看成一个块。「任何新的合并都不可能再发生」意味着任意两个块至多共享 1 个顶点（否则两个块的并仍然连通且没有割点，还能再合并）。块-割点图 $H$ 是树，$|E(H)| = k + |C| - 1$。把各块的城市数相加：非割点被算 1 次，割点 $v$ 被算 $d_H(v)$ 次，于是 $\\sum n_i = n - |C| + |E(H)| = n + k - 1$。所以 $n = \\sum n_i - k + 1 = 3 + 4 + 2 + 5 - 4 + 1 = 11$。',
-  source: { tag: 'original' },
+  source: { tag: 'supplement' },
 };
 
 const CARDS_4_1: Card[] = [
@@ -1246,17 +1246,17 @@ const LAB_4_2_MINECUT: LabSpec = {
 const LAB_4_2_KAPPA: LabSpec = {
   id: 'lab-4-2-kappa',
   kind: 'algo-player',
-  title: '整张图的 κ 与 λ',
+  title: '整张图的 κ 与 κ′',
   question: '换一张图算总账：图 4.5 的点连通度和边连通度各是多少？和最小度比较一下。',
   graph: G_4_5,
   allowed: ALLOWED,
   params: {
     algorithm: 'vertex-connectivity',
     variants: [
-      { label: '图 4.5 的点连通度 κ', graph: G_4_5 },
-      { label: '图 4.5 的边连通度 λ', graph: G_4_5 },
-      { label: '图 4.6 的点连通度 κ', graph: G_4_6 },
-      { label: '图 4.6 的边连通度 λ', graph: G_4_6 },
+      { label: '图 4.5 的点连通度 κ', graph: G_4_5, algorithm: 'vertex-connectivity' },
+      { label: '图 4.5 的边连通度 κ′', graph: G_4_5, algorithm: 'edge-connectivity' },
+      { label: '图 4.6 的点连通度 κ', graph: G_4_6, algorithm: 'vertex-connectivity' },
+      { label: '图 4.6 的边连通度 κ′', graph: G_4_6, algorithm: 'edge-connectivity' },
     ],
   },
   algorithmId: 'algo-4-2',
@@ -1266,8 +1266,8 @@ const LAB_4_2_KAPPA: LabSpec = {
 const LAB_4_2_COMPARE: LabSpec = {
   id: 'lab-4-2-compare',
   kind: 'compare-runs',
-  title: 'κ 与 λ 并排对照',
-  question: '同一张图上并排跑 κ 与 λ：图 4.5 满足 κ < λ = δ，图 4.6 满足 κ = λ = δ。定理 4.6 说 κ ≤ λ ≤ δ，三种大小关系都能出现吗？',
+  title: 'κ 与 κ′ 并排对照',
+  question: '同一张图上并排跑 κ 与 κ′：图 4.5 满足 κ < κ′ = δ，图 4.6 满足 κ = κ′ = δ。定理 4.6 说 κ ≤ κ′ ≤ δ，三种大小关系都能出现吗？',
   graph: G_4_5,
   allowed: ALLOWED,
   params: { algorithms: ['vertex-connectivity', 'edge-connectivity'] },
@@ -1335,7 +1335,7 @@ const EX_4_2_A: Exercise = {
   hints: [
     '「极小」看子集，「最小」看规模；两者在图 4.5 上都有反例。',
     '完全图是个极端：删什么都还连通，所以它连点割集都没有。',
-    '定理 4.6 给出 κ ≤ λ ≤ δ；推论 4.1 把 k 连通翻译成「k 条不相交的路」。',
+    '定理 4.6 给出 κ ≤ κ′ ≤ δ；推论 4.1 把 k 连通翻译成「k 条不相交的路」。',
   ],
   solution:
     '正确的是 2、3、5、6。「极小」与「最小」不同（图 4.5 的 {v4,v5} 与 {v3} 就是反例）；完全图没有点割集；定理 4.6 给出 κ ≤ κ′ ≤ δ；推论 4.1 给出 k 连通与「k 条两两无公共内顶点的路」的等价；不连通图的两个连通度都是 0。「8 字形」图说明 2 边连通不一定是块。',
@@ -1396,7 +1396,7 @@ const EX_4_2_C: Exercise = {
   ],
   solution:
     '保持为 p。下界：关闭任意 p − 1 座城市后，与新城市直飞的 p 座城市里至少还剩 1 座，新城市仍与网络连通，而原有的城市之间本来就能承受 p − 1 次关闭，所以整个网络仍连通，κ ≥ p。上界：把那 p 座与新城市直飞的城市全部关闭，新城市成为孤立点，κ ≤ p。所以城市容错系数仍为 p。',
-  source: { tag: 'original' },
+  source: { tag: 'supplement' },
 };
 
 const CARDS_4_2: Card[] = [
@@ -1413,7 +1413,7 @@ const CARDS_4_2: Card[] = [
     front: '点连通度、边连通度、最小度三者的关系是什么？',
     back:
       '对任意图 $G$：$\\kappa(G)\\leqslant\\kappa\'(G)\\leqslant\\delta(G)$（定理 4.6，公式 (4.1)）。两个不等号都可能严格成立：图 4.5 是 1 < 2 = 2；3 正则图可以出现 2 = 2 < 3。',
-    oneLine: 'κ ≤ λ ≤ δ。',
+    oneLine: 'κ ≤ κ′ ≤ δ。',
     tags: ['连通度', '定理 4.6'],
   },
   {
@@ -1456,11 +1456,11 @@ const CHEATSHEET: CheatRow[] = [
     pitfall: '把「极小」当成「最小」；完全图没有点割集。',
   },
   {
-    item: '点连通度 κ / 边连通度 λ',
+    item: '点连通度 κ / 边连通度 κ′',
     condition: '使图不连通或成为平凡图至少要删的顶点数 / 边数',
     algorithm: '拆点 + 最大流',
-    complexity: 'κ：O(n^3(n+m))，λ：O(n^2(n+m))',
-    pitfall: '不连通图 κ = λ = 0；完全图 κ = λ = n − 1，不能对相邻点求最小点割。',
+    complexity: 'κ：O(n^3(n+m))，κ′：O(n^2(n+m))',
+    pitfall: '不连通图 κ = κ′ = 0；完全图 κ = κ′ = n − 1，不能对相邻点求最小点割。',
   },
   {
     item: '定理 4.6',
@@ -1536,7 +1536,7 @@ const BLOCKS_4_2: Block[] = [
     caption: '图 4.5　点连通度为 1、边连通度为 2 的图（重绘）',
     graph: G_4_5,
     marks: { vertices: { v3: ['cut'] } },
-    note: '教材用这张图说明三件事：$\\{v_1,v_4,v_5\\}$ 是点割集但不是极小的；$\\{v_4,v_5\\}$ 是极小点割集但不是最小的；$\\{v_3\\}$ 是最小点割集。本站实测：$\\kappa=1$（割 $\\{v_3\\}$）、$\\lambda=2$（割 $\\{v_1\\text{–}v_2,v_1\\text{–}v_3\\}$）、$\\delta=2$。',
+    note: '教材用这张图说明三件事：$\\{v_1,v_4,v_5\\}$ 是点割集但不是极小的；$\\{v_4,v_5\\}$ 是极小点割集但不是最小的；$\\{v_3\\}$ 是最小点割集。本站实测：$\\kappa=1$（割 $\\{v_3\\}$）、$\\kappa\'=2$（割 $\\{v_1\\text{–}v_2,v_1\\text{–}v_3\\}$）、$\\delta=2$。',
     source: { tag: 'textbook', page: 53, bookRef: '图 4.5' },
   },
   {
@@ -1568,7 +1568,7 @@ const BLOCKS_4_2: Block[] = [
     caption: '图 4.6　点连通度为 2、边连通度为 2 的图（重绘）',
     graph: G_4_6,
     marks: { vertices: { v2: ['cut'], v7: ['cut'] } },
-    note: '教材用这张图说明：$\\{v_2,v_7\\}$ 是最小点割集；$\\{e_1,e_4,e_8\\}$ 是边割集但不是极小的；$\\{e_3,e_7,e_{10}\\}$ 是极小边割集但不是最小的；$\\{e_1,e_8\\}$ 是最小边割集。本站实测：$\\kappa=2$、$\\lambda=2$、$\\delta=2$，大小为 2 的最小点割集共有 5 个。',
+    note: '教材用这张图说明：$\\{v_2,v_7\\}$ 是最小点割集；$\\{e_1,e_4,e_8\\}$ 是边割集但不是极小的；$\\{e_3,e_7,e_{10}\\}$ 是极小边割集但不是最小的；$\\{e_1,e_8\\}$ 是最小边割集。本站实测：$\\kappa=2$、$\\kappa\'=2$、$\\delta=2$，大小为 2 的最小点割集共有 5 个。',
     source: { tag: 'textbook', page: 53, bookRef: '图 4.6' },
   },
   {
@@ -1631,7 +1631,7 @@ const BLOCKS_4_2: Block[] = [
     figure: {
       graph: G_4_5,
       marks: { vertices: { v3: ['cut'] }, edges: { 'v1-v2': ['bridge'], 'v1-v3': ['bridge'] } },
-      caption: '图 4.5：κ = 1 < λ = 2 = δ，割点 v3 与最小边割 {v1–v2, v1–v3}。',
+      caption: '图 4.5：κ = 1 < κ′ = 2 = δ，割点 v3 与最小边割 {v1–v2, v1–v3}。',
     },
   },
   {
@@ -1773,7 +1773,7 @@ const BLOCKS_4_2: Block[] = [
   {
     kind: 'p',
     text: '教材在这一小节只给了一段话：如何计算图的点（边）连通度？根据门格尔定理及其推论，这些问题可以转化为如何计算任意两个顶点间无公共内顶点（公共边）的路的最大数量，进而又可归约为最大流问题，采用计算最大流的算法解决。第 7 章会详细讨论最大流及其算法。本讲义据此补上一个可以直接运行的实现。',
-    source: { tag: 'textbook', page: 55 },
+    source: { tag: 'supplement', page: 55 },
   },
   {
     kind: 'algorithm',
@@ -1806,7 +1806,7 @@ const BLOCKS_4_2: Block[] = [
     kind: 'example',
     id: 'ex-4-2-example',
     label: '例　把图 4.6 的连通强度算出来',
-    text: '在图 4.6 中：最小度 $\\delta=2$（例如 $v_1$ 只连 $v_2$、$v_6$）。删掉 $\\{v_2,v_7\\}$ 后，左上只剩 $v_1$ 与 $v_6$、中间只剩 $v_3$ 与 $v_4$ 各自相连，而右侧的 $v_5$、$v_8$ 仍连在一起，图分成两块，所以 $\\kappa\\le 2$；删掉任意一个顶点图仍连通，所以 $\\kappa=2$。删掉边 $\\{e_1,e_8\\}$（即 $v_1$–$v_2$ 与 $v_6$–$v_7$）后，$v_1$、$v_6$ 被切成一块，图不连通，所以 $\\lambda\\le 2$；而 $\\kappa\\le\\lambda$（定理 4.6）给出 $\\lambda\\ge 2$，故 $\\lambda=2$。结论：$\\kappa=\\lambda=\\delta=2$，这正好是定理 4.6 中三个量都取等的情形。',
+    text: '在图 4.6 中：最小度 $\\delta=2$（例如 $v_1$ 只连 $v_2$、$v_6$）。删掉 $\\{v_2,v_7\\}$ 后，左上只剩 $v_1$ 与 $v_6$、中间只剩 $v_3$ 与 $v_4$ 各自相连，而右侧的 $v_5$、$v_8$ 仍连在一起，图分成两块，所以 $\\kappa\\le 2$；删掉任意一个顶点图仍连通，所以 $\\kappa=2$。删掉边 $\\{e_1,e_8\\}$（即 $v_1$–$v_2$ 与 $v_6$–$v_7$）后，$v_1$、$v_6$ 被切成一块，图不连通，所以 $\\kappa\'\\le 2$；而 $\\kappa\\le\\kappa\'$（定理 4.6）给出 $\\kappa\'\\ge 2$，故 $\\kappa\'=2$。结论：$\\kappa=\\kappa\'=\\delta=2$，这正好是定理 4.6 中三个量都取等的情形。',
     source: { tag: 'supplement' },
     graph: G_4_6,
     marks: {

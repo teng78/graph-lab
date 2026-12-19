@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+<title id="title">GraphLab · 图论与算法  /  抽象代数</title>
+<desc id="desc">两组三角形在顶点 3 相接，顶点 5 通过一条桥连到顶点 6。</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#0d2931"/><stop offset="1" stop-color="#134851"/></linearGradient>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".65" stop-color="white"/></linearGradient>
+  <mask id="area"><rect x="390" width="810" height="300" fill="url(#fade)"/></mask>
+  <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+<circle cx="2" cy="2" r="1.35" fill="#c2e9e0" stroke="none" stroke-width="1" />
+</pattern>
+</defs>
+<rect width="1200" height="300" fill="url(#bg)"/>
+<rect width="1200" height="300" fill="url(#grid)" opacity="0.25" mask="url(#area)"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(56 44)">
+<path d="M6 21L14 7M18 7L27 21M10 25H23 M20 5a4 4 0 1 1-8 0 4 4 0 1 1 8 0M10 25a4 4 0 1 1-8 0 4 4 0 1 1 8 0M31 25a4 4 0 1 1-8 0 4 4 0 1 1 8 0" stroke="#8aeace" stroke-width="2.8" fill="none" />
+</g>
+<text x="107" y="66" fill="#8aeace" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="20" font-weight="700" letter-spacing="2.4" text-anchor="start" >INTERACTIVE MATH</text>
+<text x="51" y="175" fill="#f4fff9" font-family="Inter, 'Segoe UI', Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" font-size="86" font-weight="700" letter-spacing="-3" text-anchor="start" >GraphLab</text>
+<text x="57" y="240" fill="#c2e9e0" font-family="Inter, 'Segoe UI', Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" font-size="30" font-weight="600" letter-spacing="1.1" text-anchor="start" >图论与算法  /  抽象代数</text>
+<circle cx="600" cy="200" r="39" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="696" cy="64" r="39" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="805" cy="195" r="42" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="805" cy="195" r="53" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="805" cy="195" r="67" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="897" cy="65" r="39" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="995" cy="196" r="42" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="995" cy="196" r="53" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="995" cy="196" r="67" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<circle cx="1120" cy="119" r="39" fill="none" stroke="#8aeace" stroke-width="1.4" opacity=".28"/>
+<path d="M600 200L696 64L805 195L897 65L995 196Z" stroke="none" stroke-width="0" fill="#6ee6cd" opacity=".09"/>
+<path d="M600.0 200.0L696.0 64.0" stroke="#709ea7" stroke-width="4" fill="none" />
+<path d="M696.0 64.0L805.0 195.0" stroke="#709ea7" stroke-width="4" fill="none" />
+<path d="M805.0 195.0L600.0 200.0" stroke="#709ea7" stroke-width="4" fill="none" />
+<path d="M805.0 195.0L897.0 65.0" stroke="#709ea7" stroke-width="4" fill="none" />
+<path d="M897.0 65.0L995.0 196.0" stroke="#709ea7" stroke-width="4" fill="none" />
+<path d="M995.0 196.0L805.0 195.0" stroke="#709ea7" stroke-width="4" fill="none" />
+<path d="M995.0 196.0L1120.0 119.0" stroke="#ffc273" stroke-width="6" fill="none" />
+<circle cx="600" cy="207" r="26" fill="#031932" stroke="none" stroke-width="1" opacity=".32"/>
+<circle cx="600" cy="200" r="27.5" fill="#14505b" stroke="#8aeace" stroke-width="2.4" />
+<text x="600" y="209" fill="#f4fff9" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="28" font-weight="700" letter-spacing="0" text-anchor="middle" >1</text>
+<circle cx="696" cy="71" r="26" fill="#031932" stroke="none" stroke-width="1" opacity=".32"/>
+<circle cx="696" cy="64" r="27.5" fill="#14505b" stroke="#8aeace" stroke-width="2.4" />
+<text x="696" y="73" fill="#f4fff9" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="28" font-weight="700" letter-spacing="0" text-anchor="middle" >2</text>
+<circle cx="805" cy="202" r="26" fill="#031932" stroke="none" stroke-width="1" opacity=".32"/>
+<circle cx="805" cy="195" r="27.5" fill="#ffe1a2" stroke="#ffe1a2" stroke-width="2.4" />
+<text x="805" y="204" fill="#233339" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="28" font-weight="700" letter-spacing="0" text-anchor="middle" >3</text>
+<circle cx="897" cy="72" r="26" fill="#031932" stroke="none" stroke-width="1" opacity=".32"/>
+<circle cx="897" cy="65" r="27.5" fill="#14505b" stroke="#8aeace" stroke-width="2.4" />
+<text x="897" y="74" fill="#f4fff9" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="28" font-weight="700" letter-spacing="0" text-anchor="middle" >4</text>
+<circle cx="995" cy="203" r="26" fill="#031932" stroke="none" stroke-width="1" opacity=".32"/>
+<circle cx="995" cy="196" r="27.5" fill="#ffe1a2" stroke="#ffe1a2" stroke-width="2.4" />
+<text x="995" y="205" fill="#233339" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="28" font-weight="700" letter-spacing="0" text-anchor="middle" >5</text>
+<circle cx="1120" cy="126" r="26" fill="#031932" stroke="none" stroke-width="1" opacity=".32"/>
+<circle cx="1120" cy="119" r="27.5" fill="#14505b" stroke="#8aeace" stroke-width="2.4" />
+<text x="1120" y="128" fill="#f4fff9" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="28" font-weight="700" letter-spacing="0" text-anchor="middle" >6</text>
+<path d="M812 237v19h176v-19" stroke="#ffd088" stroke-width="1.5" fill="none" />
+<rect x="862" y="239" width="76" height="32" rx="8" fill="#12454e" />
+<text x="900" y="263" fill="#ffdc9b" font-family="Inter, 'Segoe UI', Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" font-size="22" font-weight="700" letter-spacing="0" text-anchor="middle" >割点</text>
+<path d="M1054 143v-49l-10-10" stroke="#ffcd80" stroke-width="1.5" fill="none" />
+<text x="1039" y="74" fill="#ffdc9b" font-family="Inter, 'Segoe UI', Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif" font-size="23" font-weight="700" letter-spacing="0" text-anchor="middle" >桥</text>
+</g>
+</svg>

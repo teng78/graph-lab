@@ -1,24 +1,25 @@
-# 图论实验室（GraphLab）
+[![GraphLab · 图论与抽象代数。图中的割点为 3 和 5，桥为 5–6。](.github/overview.svg)](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess)
 
-在原站顶部的课程下拉框中切换 **图论与算法** 和 **抽象代数**。默认入口仍回到图论讲义。首次选择抽象代数进入[四周目录](https://teng78.github.io/graph-lab/#/algebra)，可从 [3.1 整数等价类与对称](https://teng78.github.io/graph-lab/#/algebra/3.1) 开始。以后切换课程时回到各自上次阅读的小节和链接锚点。两门课程沿用同一个启动命令、静态构建与部署地址。
+**删掉顶点 3，图会分成几块？** 在 GraphLab 里试着删掉它，再换成顶点 4，比较两次的结果。切到抽象代数，还能交换运算顺序，观察同一个子群的左陪集和右陪集何时不同。
 
-### TJ 抽象代数
+**[图论与算法](https://teng78.github.io/graph-lab/)** · **[抽象代数](https://teng78.github.io/graph-lab/#/algebra)** · [本地启动](#启动)
 
-依 Thomas W. Judson 的 *Abstract Algebra: Theory and Applications*（2015）与中文选译本编写。四个课次为 3-14 至 3-17，收录第 3、4、5、6、8、9、10 章及第 12、16 章前两节。23 节各有推导、实验、三道原创自测和三张卡片。每周复习页可直接打印。261 道教材题按原节号列出题号、页码、提示和选解状态，另有 17 条参考阅读。教材索引与复习页不计入已完成节数。
+| 课程 | 从一个实验开始 | 复习资料 |
+| --- | --- | --- |
+| 图论与算法 | [删点、删边，比较连通分支数](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess) | [30 节正文](graph-lab/docs/coverage-report.md) · Python 实现 · 2 套往年卷精讲 |
+| TJ 抽象代数 | [交换复合顺序，追踪左右陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1) | [23 节正文](graph-lab/docs/algebra-coverage.md) · 69 道自测 · 4 周可打印复习页 |
 
-- [6.1 追踪左右陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1)可比较复合顺序、交换编号牌、换子群和回放错题。
-- [8.3 编辑生成矩阵与校验矩阵](https://teng78.github.io/graph-lab/#/algebra/8.3#lab-8.3)可逐格核对秩、乘积和伴随式。
-- [12.1 矩阵与平面变换](https://teng78.github.io/graph-lab/#/algebra/12.1#lab-12.1)可观察单位正方形、行列式和正交性。
+从顶部菜单切换课程，回到各自上次读到的位置。无需登录，学习记录只保存在本机浏览器，可按课程导出备份。
 
-详见[逐节覆盖表](./graph-lab/docs/algebra-coverage.md)、[开发与接入记录](./PROGRESS-ALGEBRA.md)、[教材署名与校核](https://teng78.github.io/graph-lab/#/algebra/sources)和[测试结果](./graph-lab/docs/test-results.md)。教材改编讲义按 [GNU FDL](./graph-lab/public/GFDL-1.3.txt) 1.2 或更高版本发布。
+## 课程与教材
 
-### 图论与算法
+**图论与算法** 配合程龚《图论与算法》（清华大学出版社）复习。每节先列考点和易错点，再给出定义、定理证明、算法伪代码与 Python 参考实现。2023、2024 年秋季期末卷均有整卷分析和逐题讲解。
 
-《图论与算法》（程龚，清华大学出版社）配套的中文交互式**复习**网站：按节给出考点速览、定义、定理分步证明、算法伪代码与 Python 参考实现，配真实算法驱动的互动实验、原创练习、复习卡、错题本、进度表与两套往年卷（整卷审阅 + 每题精讲）。
+**TJ 抽象代数** 依据 Thomas W. Judson 的 *Abstract Algebra: Theory and Applications*（2015）及中文选译本编写。四个课次（3-14 至 3-17）覆盖第 3、4、5、6、8、9、10 章，以及第 12、16 章各自的前两节。每节含推导、实验、3 道原创自测和 3 张复习卡。另附 261 道教材题的题号、页码、提示与选解状态，以及 17 条参考阅读。教材索引与复习页不计入学习进度。
 
-> 定位是**快速复习**，不是从零入门：每节开头直接给判据与易错点。
+可从 [3.1 整数等价类与对称](https://teng78.github.io/graph-lab/#/algebra/3.1) 开始，也可以直接[编辑生成矩阵与校验矩阵](https://teng78.github.io/graph-lab/#/algebra/8.3#lab-8.3)或[观察矩阵对单位正方形的作用](https://teng78.github.io/graph-lab/#/algebra/12.1#lab-12.1)。
 
-**在线访问（无需安装，任何人可打开）**：https://teng78.github.io/graph-lab/
+教材改编讲义按 [GNU FDL](graph-lab/public/GFDL-1.3.txt) 1.2 或更高版本发布。详见[教材署名与校核](https://teng78.github.io/graph-lab/#/algebra/sources)、[开发与接入记录](PROGRESS-ALGEBRA.md)和[测试结果](graph-lab/docs/test-results.md)。
 
 ## 启动
 

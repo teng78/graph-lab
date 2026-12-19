@@ -89,7 +89,10 @@ for (const ch of chapters) {
     const sourceTags: Record<string, number> = {};
     const labs: string[] = [];
     const issues: string[] = [];
-    let hasReview = false;
+    const first = sec.blocks[0];
+    const hasReview = first?.kind === 'callout' && first.tone === 'tip' &&
+      first.title.includes('考点速览') && (first.items?.length ?? 0) > 0;
+    if (!hasReview) issues.push('首块必须是「考点速览」提示框（tip），且至少包含一条要点');
     let errata = 0;
     const badRefs: string[] = [];
 
@@ -100,7 +103,6 @@ for (const ch of chapters) {
       const src = (b as { source?: { tag?: string } }).source;
       if (src?.tag) sourceTags[src.tag] = (sourceTags[src.tag] ?? 0) + 1;
 
-      if (b.kind === 'callout' && b.title.includes('考点速览')) hasReview = true;
       if (b.kind === 'errata') errata += b.items.length;
 
       if (b.kind === 'lab') {
@@ -158,7 +160,7 @@ for (const ch of chapters) {
     );
     const refSpec = REFERENCE_MIN_ITEMS[sec.id];
     const items = refSpec ? sec.blocks.reduce((n, b) => n + refSpec.count(b), 0) : 0;
-    // 往年卷的「每题精讲」小节按题目组织，不要求考点速览与完整例题
+    // 往年卷的「每题精讲」小节按题目组织，不另要求完整例题
     const isExam = sec.id.startsWith('exam-');
     // 「整卷审阅」是目录页：互动/练习/复习卡都在每题精讲里，这里改为更强的结构检查
     const isOverview = /-0$/.test(sec.id);
@@ -172,7 +174,6 @@ for (const ch of chapters) {
     if (refSpec) {
       if (items < refSpec.min) issues.push(`条目只有 ${items} ${refSpec.what}（要求 ≥ ${refSpec.min}）`);
     } else {
-      if (!hasReview && !isExam && !isOverview) issues.push('缺少「考点速览」callout');
       if (!labs.length && !isOverview) issues.push('没有互动实验');
       if (!(counts.example ?? 0) && !isExam && !isOverview) issues.push('没有完整例题');
       if (ex < 3 && !isOverview) issues.push(`原创练习只有 ${ex} 道（要求 3 道）`);
@@ -214,6 +215,8 @@ lines.push(`生成时间：${new Date().toISOString()}`);
 lines.push(`已登记章节：${chapters.length} 章 / ${total} 节`);
 lines.push('');
 lines.push('## 汇总');
+lines.push('');
+lines.push('全部小节检查首块考点速览。附录、术语和文献按条目数检查，免互动、例题、练习与卡片数量要求。往年卷的题解免例题要求，整卷审阅改查同卷各题链接。');
 lines.push('');
 lines.push('| 小节 | 页 | 考点速览 | 定义 | 定理 | 算法 | 例题 | 互动 | 练习 | 卡片 | 勘误 | 问题 |');
 lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');

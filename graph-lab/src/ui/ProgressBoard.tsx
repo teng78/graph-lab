@@ -3,6 +3,7 @@ import React from 'react';
 import { chapters } from '../content';
 import type { Card, Exercise, Section } from '../content/types';
 import { useProgress } from '../store/progress';
+import { RichText } from './RichText';
 import { Link } from './Router';
 
 interface Row {
@@ -40,8 +41,7 @@ function cardsOf(sec: Section): Card[] {
 }
 
 function labIdsOf(sec: Section): string[] {
-  const fromBlocks = sec.blocks.flatMap((b) => (b.kind === 'lab' ? [b.lab.id] : []));
-  return [...new Set([...fromBlocks, ...sec.labs])];
+  return sec.blocks.flatMap((b) => (b.kind === 'lab' ? [b.lab.id] : []));
 }
 
 function fmtTime(t: number): string {
@@ -58,8 +58,12 @@ function fmtDay(t: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+function percent(value: number) {
+  return value >= 1 - 1e-10 ? 100 : Math.min(99, Math.round(value * 100));
+}
+
 function Bar({ value, label }: { value: number; label: string }) {
-  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  const pct = percent(value);
   return (
     <div className="pbar" role="img" aria-label={`${label} ${pct}%`}>
       <div className="pbar-fill" style={{ width: `${pct}%` }} />
@@ -69,7 +73,9 @@ function Bar({ value, label }: { value: number; label: string }) {
 }
 
 export function ProgressBoard() {
+  const bookmarks = useProgress((s) => s.bookmarks);
   const sections = useProgress((s) => s.sections);
+  const updatedAt = useProgress((s) => s.updatedAt);
   const answers = useProgress((s) => s.answers);
   const wrong = useProgress((s) => s.wrong);
   const cards = useProgress((s) => s.cards);
@@ -106,13 +112,15 @@ export function ProgressBoard() {
         const wrongOf = wrong.filter((w) => w.sectionId === sec.id);
         const labs = labIdsOf(sec);
         const labTouched = labs.filter((id) => labGraphs[id]).length;
-        const noteCount = Object.keys(notes).filter((k) => k === sec.id || k.startsWith(`${sec.id}#`)).length;
+        const noteCount = Object.keys(notes).filter((k) => notes[k]?.trim() && (k === sec.id || k.startsWith(`${sec.id}#`))).length;
 
-        const read = sp && sp.visits > 0 ? 1 : 0;
+        const read = sp?.completed ? 1 : 0;
         const exPart = exs.length ? exCorrect / exs.length : 0;
         const cardPart = cs.length ? cardMastered / cs.length : 0;
         const labPart = labs.length ? labTouched / labs.length : 0;
-        const score = read * 0.2 + exPart * 0.45 + cardPart * 0.25 + labPart * 0.1;
+        // 没有该项任务的小节按其余项目重新分配权重。
+        const weight = 20 + (exs.length ? 45 : 0) + (cs.length ? 25 : 0) + (labs.length ? 10 : 0);
+        const score = (read * 20 + exPart * 45 + cardPart * 25 + labPart * 10) / weight;
 
         out.push({
           id: sec.id,
@@ -201,17 +209,17 @@ export function ProgressBoard() {
     return m;
   }, [wrong]);
 
-  const shown = onlyTouched ? rows.filter((r) => r.visits > 0 || r.exAnswered > 0 || r.cardSeen > 0) : rows;
+  const shown = onlyTouched ? rows.filter((r) => r.visits > 0 || r.completed || r.exAnswered > 0 || r.cardSeen > 0 || r.labTouched > 0) : rows;
 
+  const favorites = rows.filter(row => bookmarks.includes(row.id));
   const overall = rows.length ? rows.reduce((a, r) => a + r.score, 0) / rows.length : 0;
 
   return (
     <div className="progress">
       <div className="section-head">
-        <div className="eyebrow">学习记录 · 本地保存</div>
         <h1>进度表</h1>
         <div className="meta">
-          数据全部来自你的真实作答与阅读记录（保存在本机浏览器）。更新时间：{fmtTime(useProgress.getState().updatedAt)}
+          记录保存在当前浏览器。{updatedAt > 0 && <>上次更新于 {fmtTime(updatedAt)}</>}
         </div>
       </div>
 
@@ -223,14 +231,14 @@ export function ProgressBoard() {
           <div className="stat-label">已读小节</div>
         </div>
         <div className="stat">
-          <div className="stat-num">{Math.round(overall * 100)}%</div>
+          <div className="stat-num">{percent(overall)}%</div>
           <div className="stat-label">综合完成度</div>
         </div>
         <div className="stat">
           <div className="stat-num">
             {totals.exCorrect}/{totals.exTotal}
           </div>
-          <div className="stat-label">练习答对</div>
+          <div className="stat-label">练习通过</div>
         </div>
         <div className="stat">
           <div className="stat-num">
@@ -240,7 +248,7 @@ export function ProgressBoard() {
         </div>
         <div className="stat">
           <div className="stat-num">{totals.cardDue}</div>
-          <div className="stat-label">今天到期复习</div>
+          <div className="stat-label">待复习卡片</div>
         </div>
         <div className="stat">
           <div className="stat-num">{totals.wrongOpen}</div>
@@ -250,7 +258,7 @@ export function ProgressBoard() {
           <div className="stat-num">
             {totals.labsTouched}/{totals.labs}
           </div>
-          <div className="stat-label">动过手的实验</div>
+          <div className="stat-label">已操作实验</div>
         </div>
         <div className="stat">
           <div className="stat-num">{exams.length}</div>
@@ -258,6 +266,16 @@ export function ProgressBoard() {
         </div>
       </div>
 
+      <p className="hint">
+        每节按标记完成（20%）、练习答对或自评通过（45%）、卡片掌握（25%）、操作实验（10%）计分。没有的项目不计入分母。
+        进度取各节平均值。实验只记录是否操作过，不判断是否做对。
+      </p>
+      {favorites.length > 0 && (
+        <section className="favorites">
+          <h3>我的收藏</h3>
+          {favorites.map(row => <Link key={row.id} to={row.id}>{row.number} {row.title}</Link>)}
+        </section>
+      )}
       <h3>按章汇总</h3>
       <div className="table-scroll">
         <table className="data">
@@ -265,7 +283,7 @@ export function ProgressBoard() {
           <tr>
             <th>章</th>
             <th>已读 / 小节</th>
-            <th>练习答对</th>
+            <th>练习通过</th>
             <th>卡片掌握</th>
             <th>未解决错题</th>
             <th>完成度</th>
@@ -320,7 +338,7 @@ export function ProgressBoard() {
             <th>小节</th>
             <th>页</th>
             <th>阅读</th>
-            <th>练习（对/答/总）</th>
+            <th>练习（通过/答/总）</th>
             <th>卡片（掌握/到期/总）</th>
             <th>实验</th>
             <th>错题</th>
@@ -371,7 +389,7 @@ export function ProgressBoard() {
         </table>
       </div>
 
-      <h3>今天该复习的卡片（{dueCards.length}）</h3>
+      <h3>今天到期的卡片（{dueCards.length}）</h3>
       {dueCards.length ? (
         <div className="table-scroll">
         <table className="data">
@@ -386,7 +404,7 @@ export function ProgressBoard() {
           <tbody>
             {dueCards.map(({ state, meta }) => (
               <tr key={state.cardId}>
-                <td>{meta!.front}</td>
+                <td><RichText text={meta!.front}/></td>
                 <td>
                   <Link to={meta!.sectionId}>{meta!.sectionTitle}</Link>
                 </td>
@@ -425,9 +443,7 @@ export function ProgressBoard() {
         <p className="hint">当前没有未解决的错题。</p>
       )}
 
-      <p className="hint" style={{ marginTop: 18 }}>
-        完成度 = 阅读 20% + 练习答对 45% + 卡片掌握 25% + 动过手的实验 10%，全部按真实记录计算；标记「完成」只是你自己的勾选，不影响分数。
-      </p>
+
     </div>
   );
 }

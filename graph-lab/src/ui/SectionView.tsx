@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Section } from '../content/types';
+import { Icon } from './Icon';
 import { BlockView } from './BlockView';
 import { Link } from './Router';
 import { useProgress } from '../store/progress';
@@ -23,28 +24,39 @@ export function SectionView({ section }: { section: Section }) {
   const exCount = section.blocks.filter((b) => b.kind === 'exercise').length;
   const cardCount = section.blocks.reduce((n, b) => (b.kind === 'cards' ? n + b.cards.length : n), 0);
 
+  const firstLab = section.blocks.find(b => b.kind === 'lab');
+  const firstEx = section.blocks.find(b => b.kind === 'exercise');
+  const firstCards = section.blocks.find(b => b.kind === 'cards');
   return (
     <article className="prose">
       <header className="section-head">
-        <div className="eyebrow">
-          第 {section.chapter} 章 {chapter ? chapter.title : ''} · {section.number}
+        <div className="section-crumb">
+          {section.chapter <= 10 ? `第 ${section.chapter} 章 · ${chapter?.title}` : chapter?.title}
+          <Icon name="arrow" size={14}/>{section.number}
+          {section.chapter <= 10 && <span className="book-page">教材第 {section.page} 页</span>}
         </div>
-        <h1>{section.title}</h1>
+        <div className="heading-row">
+          <h1>{section.title}</h1>
+          <div className="read-actions no-print">
+            <button aria-pressed={done} onClick={() => setCompleted(section.id, !done)}>
+              <Icon name="done"/>{done ? '已完成' : '标记完成'}
+            </button>
+            <button className="icon-btn" aria-pressed={bookmarked} title={bookmarked ? '取消收藏' : '收藏本节'}
+              aria-label={bookmarked ? '取消收藏' : '收藏本节'} onClick={() => toggleBookmark(section.id)}>
+              <Icon name="mark" />
+            </button>
+          </div>
+        </div>
         <div className="meta">
-          教材印刷页 {section.page} 起 · 互动 {labCount} 个 · 练习 {exCount} 道 · 复习卡 {cardCount} 张
-        </div>
-        <div className="row no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-          <button className={done ? 'active' : ''} onClick={() => setCompleted(section.id, !done)}>
-            {done ? '已标记完成' : '标记本节完成'}
-          </button>
-          <button className={bookmarked ? 'active' : ''} onClick={() => toggleBookmark(section.id)}>
-            {bookmarked ? '已收藏' : '收藏本节'}
-          </button>
+          {section.chapter <= 10 && <span><Icon name="book" size={16}/>教材第 {section.page} 页</span>}
+          {firstLab?.kind === 'lab' && <Link to={section.id + '#' + firstLab.lab.id}><Icon name="lab" size={16}/>{labCount} 个实验</Link>}
+          {firstEx?.kind === 'exercise' && <Link to={section.id + '#' + firstEx.exercise.id}><Icon name="exercise" size={16}/>{exCount} 道练习</Link>}
+          {firstCards?.kind === 'cards' && firstCards.cards.length > 0 && <Link to={section.id + '#' + firstCards.cards[0].id}><Icon name="cards" size={16}/>{cardCount} 张复习卡</Link>}
         </div>
       </header>
 
       {section.blocks.map((b, i) => (
-        <BlockView key={i} block={b} sectionId={section.id} />
+        <BlockView index={i} key={i} block={b} sectionId={section.id} />
       ))}
 
       <nav className="secnav no-print">

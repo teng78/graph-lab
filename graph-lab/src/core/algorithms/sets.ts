@@ -660,7 +660,7 @@ const GREEDY_DS_PRECONDITIONS = [
   '无向图；若有向图会忽略弧的方向，按无向图处理',
   '残余顶点集 V 恰好是「尚未被 D 支配」的顶点；孤立点也会被选入 D',
   '候选顶点按图中顶点的存储顺序考察，度相同时取最靠前者，保证结果可复现',
-  '贪心只保证得到一个「较小」的点支配集，不保证最小（定理 8.23）',
+  '删点后只能从未被支配的顶点中选点，结果未必最优。可试试双星树',
 ];
 
 interface Snapshot {
@@ -788,7 +788,7 @@ export function runGreedyIndependentSet(
         title: `选择残余度最小的顶点 ${vname(ix, v)}`,
         why:
           `候选中 ${vname(ix, v)} 的残余度最小（d = ${bestDeg}）。` +
-          `选度小的顶点，剩余顶点被连带删除得最少，后面还能加入 I 的顶点就最多。`,
+          `在剩余图中选度最小的顶点，这一步会连带删掉最少的邻点，但最终结果未必最优。`,
       },
       snapshot(v, []),
     );
@@ -840,10 +840,10 @@ export function runGreedyIndependentSet(
       why:
         `候选顶点已全部被删除，|I| = ${set.length}。` +
         (exact === null
-          ? '图超过 20 个顶点，无法用子集枚举验证最优性，optimal 记为 false。'
+          ? '图中有超过 20 个顶点，本次跳过了子集枚举，尚不能确定这个解是否最优。'
           : optimal
             ? `精确值 α(G) = ${exact}，本次贪心恰好达到最优。`
-            : `精确值 α(G) = ${exact}，贪心少选了 ${exact - set.length} 个——这正是「较大但未必最大」的教学点。`),
+            : `最大独立集有 ${exact} 个顶点，α(G) = ${exact}。这次贪心少选了 ${exact - set.length} 个。`),
     },
     snapshot(undefined, []),
   );
@@ -1040,10 +1040,10 @@ export function runGreedyVertexCover(
       why:
         `|C| = ${set.length}。` +
         (exact === null
-          ? '图超过 20 个顶点，无法用子集枚举验证最优性，optimal 记为 false。'
+          ? '图中有超过 20 个顶点，本次跳过了子集枚举，尚不能确定这个解是否最优。'
           : optimal
             ? `精确值 β(G) = ${exact}，本次贪心恰好达到最优。`
-            : `精确值 β(G) = ${exact}，贪心多选了 ${set.length - exact} 个——这正是「较小但未必最小」的教学点。`),
+            : `最小点覆盖只需 ${exact} 个顶点，β(G) = ${exact}。这次贪心多选了 ${set.length - exact} 个。`),
     },
     snapshot(undefined, undefined),
   );
@@ -1152,7 +1152,7 @@ export function runGreedyDominatingSet(
         title: `选择残余度最大的顶点 ${vname(ix, v)}`,
         why:
           `尚未被支配的顶点中 ${vname(ix, v)} 的残余度最大（d = ${bestDeg}）。` +
-          `选度大的顶点，一次能支配的剩余顶点最多，后面还需要加入 D 的顶点就最少。`,
+          `在剩余图中选度最大的顶点，这一步能覆盖最多的剩余顶点，但不保证最终选点最少。`,
       },
       snapshot(v, []),
     );
@@ -1204,10 +1204,10 @@ export function runGreedyDominatingSet(
       why:
         `所有顶点都已被支配，|D| = ${set.length}。` +
         (exact === null
-          ? '图超过 20 个顶点，无法用子集枚举验证最优性，optimal 记为 false。'
+          ? '图中有超过 20 个顶点，本次跳过了子集枚举，尚不能确定这个解是否最优。'
           : optimal
             ? `精确值 γ(G) = ${exact}，本次贪心恰好达到最优。`
-            : `精确值 γ(G) = ${exact}，贪心多选了 ${set.length - exact} 个——这正是「较小但未必最小」的教学点。`),
+            : `最小支配集只需 ${exact} 个顶点，γ(G) = ${exact}。这次贪心多选了 ${set.length - exact} 个。`),
     },
     snapshot(undefined, []),
   );

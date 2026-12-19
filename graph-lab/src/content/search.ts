@@ -23,6 +23,11 @@ export interface SearchHit {
   anchor?: string;
 }
 
+// 未显式命名的段落与搜索使用同一套页内定位符。
+export function blockAnchor(index: number): string {
+  return index === 0 ? 'review' : 'block-' + index;
+}
+
 function fromBlock(b: Block): Omit<SearchHit, 'sectionId' | 'sectionNumber' | 'sectionTitle'> | null {
   switch (b.kind) {
     case 'p':
@@ -72,8 +77,6 @@ function fromBlock(b: Block): Omit<SearchHit, 'sectionId' | 'sectionNumber' | 's
         text: `${b.exercise.prompt} ${(b.exercise.options ?? []).map((o) => o.text).join(' ')} ${b.exercise.solution}`,
         anchor: b.exercise.id,
       };
-    case 'cards':
-      return { kind: 'card', label: '复习卡', text: b.cards.map((c) => `${c.front} ${c.back} ${c.oneLine}`).join(' ') };
     case 'cheatsheet':
       return {
         kind: 'text',
@@ -99,9 +102,15 @@ export function buildIndex(chapters: Chapter[]): SearchHit[] {
           text: [t.zh, t.en ?? '', ...(t.aliases ?? [])].join(' '),
         });
       }
-      for (const b of sec.blocks) {
+      for (const [i, b] of sec.blocks.entries()) {
+        if (b.kind === 'cards') {
+          for (const c of b.cards) {
+            hits.push({ ...base, kind: 'card', label: '复习卡', text: [c.front, c.back, c.oneLine].join(' '), anchor: c.id });
+          }
+          continue;
+        }
         const h = fromBlock(b);
-        if (h) hits.push({ ...base, ...h });
+        if (h) hits.push({ ...base, ...h, anchor: h.anchor ?? blockAnchor(i) });
       }
     }
   }
@@ -126,6 +135,7 @@ export function searchIndex(index: SearchHit[], query: string, limit = 40): Sear
       if (text.includes(t)) score += 2;
     }
     if (hit.kind !== 'text') score += 1;
+    if (hit.anchor) score += 1;
     scored.push({ hit, score });
   }
   scored.sort((a, b) => b.score - a.score);

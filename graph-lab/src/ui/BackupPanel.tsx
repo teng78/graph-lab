@@ -167,11 +167,9 @@ export function BackupPanel() {
   return (
     <div className="tool-page backup-page">
       <header className="section-head">
-        <div className="eyebrow">数据备份 · 本机保存</div>
         <h1>备份与恢复</h1>
         <div className="meta">
-          学习记录只保存在这台电脑的浏览器里（IndexedDB + localStorage），不会上传到任何服务器。
-          换电脑、换浏览器或清理浏览器数据之前，请先导出备份；导出的 .json 文件可以在任意设备上恢复。
+          学习记录只在当前浏览器中保存。换设备、换浏览器或清理缓存前，请先导出备份，再在新浏览器中导入。
         </div>
       </header>
 
@@ -216,8 +214,7 @@ export function BackupPanel() {
       <section className="tool-card">
         <h2>导出备份</h2>
         <p className="hint">
-          把当前全部学习记录（阅读位置、收藏、笔记、答题历史、错题、复习卡进度、模拟卷、实验图快照、界面偏好）写成一个
-          UTF-8 的 JSON 文件下载到本机。文件不联网、不含任何账号信息。
+          备份文件采用 JSON 格式，包含阅读进度、笔记、收藏、答题和复习记录、模拟卷、实验图及显示设置。
         </p>
         <div className="tool-actions">
           <button className="primary" onClick={handleExport}>

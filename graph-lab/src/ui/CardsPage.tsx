@@ -226,11 +226,10 @@ export function CardsPage() {
     return (
       <div className="cards-page">
         <div className="section-head">
-          <div className="eyebrow">复习卡 · 本地保存</div>
           <h1>复习卡</h1>
           <div className="meta">卡片与评级记录都保存在本机浏览器。</div>
         </div>
-        <p className="empty">当前内容里还没有复习卡。小节里加入「复习卡」块后，这里会自动列出全部卡片。</p>
+        <p className="empty">暂时没有可复习的卡片。</p>
       </div>
     );
   }
@@ -240,10 +239,9 @@ export function CardsPage() {
   return (
     <div className="cards-page">
       <div className="section-head">
-        <div className="eyebrow">复习卡 · 本地保存</div>
         <h1>复习卡</h1>
         <div className="meta">
-          共 {ROWS.length} 张卡片，来自 {CHAPTER_OPTIONS.length} 章；评级与下次到期时间按真实记录计算，保存在本机浏览器。
+          共 {ROWS.length} 张卡片。先回想答案，再翻面核对。按记忆程度选择「忘记」「模糊」或「掌握」，下次复习时间会随之调整。
         </div>
       </div>
 
@@ -266,7 +264,7 @@ export function CardsPage() {
         </div>
       </div>
       <p className="hint">
-        「已掌握」= 上次评为掌握且尚未到期；另有 {counts.learning} 张已学过、尚未到期且上次不是「掌握」。
+        「已掌握」只统计上次选了「掌握」且尚未到期的卡片。{counts.learning > 0 && <>还有 {counts.learning} 张正在复习中。</>}
       </p>
 
       <div className="toolbar no-print">
@@ -306,7 +304,7 @@ export function CardsPage() {
         <button onClick={() => downloadAnkiTsv()}>导出 Anki TSV</button>
       </div>
       <p className="hint">
-        导出的是全部 {ROWS.length} 张卡片（与当前筛选无关），文件名为 graphlab-cards.tsv，可直接在 Anki 2.1.54+ 导入。
+        导出时会包含全部 {ROWS.length} 张卡片。请在 Anki 2.1.54 或更高版本中导入 graphlab-cards.tsv。
       </p>
 
       {mode === 'review' ? (
@@ -389,7 +387,7 @@ export function CardsPage() {
                 </button>
               </div>
               <p className="hint">
-                快捷键：空格翻面，1 忘记 / 2 模糊 / 3 掌握；焦点在输入框或按钮上时不触发。评级后自动跳到下一张。
+                按空格翻面，按 1、2、3 分别选「忘记」「模糊」「掌握」，选好后自动切换到下一张。焦点在输入框或按钮上时，快捷键会暂停。
               </p>
             </div>
           )

@@ -59,6 +59,7 @@ test.describe('图论实验室巡检', () => {
       await expect(page.locator('.feedback.bad')).toHaveCount(0);
       // 没有解析不到的交叉引用
       await expect(page.locator('.xref.missing')).toHaveCount(0);
+      await expect(page.locator('.katex-error')).toHaveCount(0);
       // 没有整页横向溢出
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,

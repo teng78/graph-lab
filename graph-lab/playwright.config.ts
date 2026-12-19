@@ -1,7 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
-// 三档视口：桌面 1440×900、笔记本 1280×720、手机 390×844。
-// 开发服务器已在 5173 运行时直接复用（reuseExistingServer）。
+// 同一台机器上有多个开发服务器时，可为巡检单独指定端口。
+const port = Number(process.env.GRAPH_E2E_PORT ?? 5173);
+const baseURL = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
@@ -10,7 +12,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL,
     trace: 'off',
     // 用系统已装的 Chrome，避免为不同版本重复下载浏览器
     channel: 'chrome',
@@ -21,8 +23,8 @@ export default defineConfig({
     { name: 'mobile-390', use: { viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: `npm run dev -- --port ${port}`,
+    url: baseURL,
     reuseExistingServer: true,
     timeout: 60_000,
   },

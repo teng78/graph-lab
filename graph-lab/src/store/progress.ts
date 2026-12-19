@@ -171,16 +171,32 @@ interface Store extends ProgressState {
 }
 
 let saveTimer: number | undefined;
-function scheduleSave(state: ProgressState) {
+let pending: ProgressState | undefined;
+
+// 笔记输入时合并连续写入，刷新或切到后台时立即将最后一份记录落到同步镜像。
+function flushPending() {
+  if (!pending) return;
+  const state = pending;
+  pending = undefined;
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    try {
-      window.localStorage.setItem(LS_KEY, JSON.stringify(state));
-    } catch {
-      /* 配额满时忽略 */
-    }
-    void writeIdb(state);
-  }, 220);
+  try {
+    window.localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch {
+    /* 配额不足时仍尝试写入 IndexedDB */
+  }
+  void writeIdb(state);
+}
+function scheduleSave(state: ProgressState) {
+  pending = state;
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(flushPending, 220);
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.addEventListener('pagehide', flushPending);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPending();
+  });
 }
 
 function snapshot(s: Store): ProgressState {
@@ -229,7 +245,7 @@ export const useProgress = create<Store>((set, get) => {
       const patch = fn(s);
       const next = { ...s, ...patch, updatedAt: Date.now() };
       scheduleSave(snapshot(next as Store));
-      return patch;
+      return { ...patch, updatedAt: next.updatedAt };
     });
   };
 
@@ -238,6 +254,7 @@ export const useProgress = create<Store>((set, get) => {
     hydrated: false,
     hydrate: async () => {
       const idb = await readIdb();
+      if (get().hydrated) return;
       const mirror = readMirror();
       const best = [idb, mirror].filter(Boolean).sort((a, b) => (b!.updatedAt ?? 0) - (a!.updatedAt ?? 0))[0];
       if (best) set({ ...best, hydrated: true });
@@ -344,8 +361,10 @@ export const useProgress = create<Store>((set, get) => {
       return { ok: true, diff };
     },
     reset: () => {
-      set({ ...initial });
-      scheduleSave(initial);
+      const cleared = { ...initial, lastAnchor: undefined, updatedAt: Date.now() };
+      set(cleared);
+      scheduleSave(cleared);
+      flushPending();
     },
   };
 });

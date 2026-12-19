@@ -10,6 +10,8 @@ import { LabAlgoPlayer } from './LabAlgoPlayer';
 import { LabCompareRuns } from './LabCompareRuns';
 import { LabSelectSet } from './LabSelectSet';
 import { getCustomComponent } from './customComponents';
+import { useProgress } from '../store/progress';
+import { specToGraph } from '../content/spec';
 import { LabHead } from './LabHead';
 
 export interface LabProps {
@@ -49,6 +51,12 @@ export const KIND_FALLBACK: Partial<
 };
 
 export function LabView({ spec, sectionId }: { spec: LabSpec; sectionId: string }) {
+  // 仅在首次实际操作时保存当时实验的起始图。普通阅读不产生实验记录。
+  const markUsed = () => {
+    const { labGraphs, saveLabGraph } = useProgress.getState();
+    if (!labGraphs[spec.id]) saveLabGraph(spec.id, { version: 1, ...specToGraph(spec.graph) });
+  };
+
   let Comp = REGISTRY[spec.kind];
   let effective = spec;
   let fallbackNote = '';
@@ -93,7 +101,15 @@ export function LabView({ spec, sectionId }: { spec: LabSpec; sectionId: string 
     );
   }
   return (
-    <div className="lab" id={spec.id}>
+    <div className="lab" id={spec.id}
+      onClickCapture={event => {
+        if ((event.target as Element).closest('button:not(:disabled),[role=button]')) markUsed();
+      }}
+      onChangeCapture={markUsed}
+      onKeyDown={event => {
+        const target = event.target as Element;
+        if (event.defaultPrevented && (target.closest('[role=button]') || target.closest('.player'))) markUsed();
+      }}>
       <Comp spec={effective} sectionId={sectionId} />
       {fallbackNote && <p className="hint">{fallbackNote}</p>}
     </div>

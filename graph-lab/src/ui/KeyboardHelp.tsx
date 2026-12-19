@@ -93,7 +93,7 @@ export function useKeyboardShortcuts(options?: { routes?: Partial<ShortcutRoutes
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (isEditable(e.target)) return;
 
@@ -160,7 +160,6 @@ export function KeyboardHelp() {
   return (
     <div className="tool-page keys-page">
       <header className="section-head">
-        <div className="eyebrow">快捷键 · 全局可用</div>
         <h1>键盘快捷键</h1>
         <div className="meta">
           在讲义页任意位置按键即可跳转。光标在输入框里（搜索、笔记、粘贴框等），或按住 Ctrl / ⌘ / Alt 时不会触发。
@@ -204,11 +203,7 @@ export function KeyboardHelp() {
       ))}
 
       <p className="hint">
-        「上一节 / 下一节」按全书小节顺序计算（当前共 {sections.length} 节）；当前页面不是小节时，以上次阅读位置为准。
-        快捷键对应的页面路由：进度表 <code>#/{DEFAULT_SHORTCUT_ROUTES.progress}</code>、复习卡{' '}
-        <code>#/{DEFAULT_SHORTCUT_ROUTES.cards}</code>、错题本 <code>#/{DEFAULT_SHORTCUT_ROUTES.wrong}</code>、模拟卷{' '}
-        <code>#/{DEFAULT_SHORTCUT_ROUTES.exam}</code>、备份 <code>#/{DEFAULT_SHORTCUT_ROUTES.backup}</code>、知识关系图{' '}
-        <code>#/{DEFAULT_SHORTCUT_ROUTES.map}</code>、本面板 <code>#/{DEFAULT_SHORTCUT_ROUTES.keys}</code>。
+        讲义共 {sections.length} 节。在其他页面按上下节快捷键，会从上次读到的地方继续。
       </p>
     </div>
   );

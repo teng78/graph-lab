@@ -77,28 +77,21 @@ export function StepPlayer(props: StepPlayerProps) {
     onIndexChange(clamped);
   };
 
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        go(index + 1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        go(index - 1);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  const onKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if ((event.target as Element).closest('input,textarea,select,[contenteditable=true]')) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    go(index + (event.key === 'ArrowRight' ? 1 : -1));
+  };
 
   if (!step) return null;
 
   const state = step.state;
 
   return (
-    <div className="player">
+    <div className="player" onKeyDown={onKey} role="group" aria-label="算法步骤" tabIndex={0}>
       <div className="bar">
         <button onClick={() => go(0)} title="重新开始" aria-label="重新开始">
           ⏮

@@ -3,28 +3,7 @@
 import katex from 'katex';
 import { chapters } from '../src/content';
 
-/** 与 src/ui/RichText.tsx 的 splitMath 保持一致 */
-function splitMath(text: string): string[] {
-  const out: string[] = [];
-  let i = 0;
-  while (i < text.length) {
-    const c = text[i];
-    if (c === '\\' && text[i + 1] === '$') {
-      i += 2;
-      continue;
-    }
-    if (c === '$') {
-      const end = text.indexOf('$', i + 1);
-      if (end > i) {
-        out.push(text.slice(i + 1, end));
-        i = end + 1;
-        continue;
-      }
-    }
-    i++;
-  }
-  return out;
-}
+import { inlineTokens, mathToken } from '../src/content/inline';
 
 /** 这些字段原样渲染成 <pre>，不是公式 */
 const SKIP_KEYS = new Set(['pseudocode', 'python', 'code', 'id', 'anchor', 'kind', 'tag', 'tone', 'status']);
@@ -51,7 +30,10 @@ function walk(node: unknown, where: string, key = '') {
   if (typeof node === 'string') {
     if (SKIP_KEYS.has(key)) return;
     if (key === 'tex') check(node, where, true);
-    else for (const tex of splitMath(node)) check(tex, where, false);
+    else for (const [token] of inlineTokens(node)) {
+      const math = mathToken(token);
+      if (math) check(math.tex, where, math.display);
+    }
     return;
   }
   if (Array.isArray(node)) {

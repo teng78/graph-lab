@@ -1,4 +1,4 @@
-// 知识关系图：用 SVG 画全站小节的前置（requires）与后续（usedBy）关系。
+// 知识关系图：用 SVG 画全站小节的前置与后续关系。
 // 节点、边、章标题全部来自 src/content 的真实数据；没有关系数据的小节如实标灰并说明，不臆造连线。
 import React from 'react';
 import { chapters, sections, sectionById } from '../content';
@@ -264,8 +264,6 @@ export function KnowledgeMap() {
   };
 
   const isolated = React.useMemo(() => graph.nodes.filter((n) => n.isolated), [graph]);
-  const reqCount = graph.edges.filter((e) => e.kinds.includes('requires')).length;
-  const usedCount = graph.edges.filter((e) => e.kinds.includes('usedBy')).length;
   const labelOf = (id: string) => {
     const s = sectionById.get(id);
     return s ? `${s.number} ${s.title}` : id;
@@ -275,7 +273,6 @@ export function KnowledgeMap() {
     return (
       <div className="tool-page kmap">
         <header className="section-head">
-          <div className="eyebrow">知识关系 · 全站小节</div>
           <h1>知识关系图</h1>
         </header>
         <p className="hint">当前内容里还没有任何小节。</p>
@@ -286,12 +283,9 @@ export function KnowledgeMap() {
   return (
     <div className="tool-page kmap">
       <header className="section-head">
-        <div className="eyebrow">知识关系 · 全站小节</div>
         <h1>知识关系图</h1>
         <div className="meta">
-          全站共 {graph.nodes.length} 个小节、{graph.edges.length} 条关系线（requires 登记 {reqCount} 条，usedBy 登记{' '}
-          {usedCount} 条；同一对关系两边都登记时只画一条线）。
-          点击图中的小节直接打开；把鼠标移上去或点下面的按钮，可以只看它的前置与后续。
+          全书 {graph.nodes.length} 节，共有 {graph.edges.length} 条知识关联。悬停查看一节的先修和后续内容，点击标题打开讲义。
         </div>
       </header>
 
@@ -332,10 +326,10 @@ export function KnowledgeMap() {
           <span className="sw node" /> 小节（点击打开）
         </span>
         <span className="lg">
-          <span className="sw req" /> 前置 requires（先修 → 本节）
+          <span className="sw req" /> 先修内容 → 本节
         </span>
         <span className="lg">
-          <span className="sw used" /> 后续 usedBy（本节 → 用途）
+          <span className="sw used" /> 本节 → 后续应用
         </span>
         <span className="lg">
           <span className="sw focus" /> 当前选中 / 悬停
@@ -395,7 +389,7 @@ export function KnowledgeMap() {
               >
                 <title>
                   {e.kinds.length === 2
-                    ? `${labelOf(e.from)} 是 ${labelOf(e.to)} 的前置（requires 与 usedBy 都登记了）`
+                    ? `${labelOf(e.from)} 是 ${labelOf(e.to)} 的前置`
                     : e.kind === 'requires'
                       ? `${labelOf(e.from)} 是 ${labelOf(e.to)} 的前置（requires）`
                       : `${labelOf(e.to)} 用到了 ${labelOf(e.from)}（usedBy）`}
@@ -489,7 +483,7 @@ export function KnowledgeMap() {
           </div>
           <div className="kmap-detail-cols">
             <div>
-              <h4>前置（requires）</h4>
+              <h4>先修内容</h4>
               {active.requires.length ? (
                 <ul>
                   {active.requires.map((id) => (
@@ -503,7 +497,7 @@ export function KnowledgeMap() {
               )}
             </div>
             <div>
-              <h4>后续（usedBy）</h4>
+              <h4>后续应用</h4>
               {active.usedBy.length ? (
                 <ul>
                   {active.usedBy.map((id) => (
@@ -522,9 +516,7 @@ export function KnowledgeMap() {
 
       {isolated.length > 0 && (
         <p className="kmap-note">
-          有 {isolated.length} 个小节暂时没有关系数据（<code>requires</code> 与 <code>usedBy</code> 都是空的），
-          图中用灰色虚线框表示、没有连线：{isolated.map((n) => `${n.number} ${n.title}`).join('、')}
-          。这不代表它们没有前后关系，只是内容里还没有登记。
+          灰色虚线框表示暂时没有标注关联的 {isolated.length} 节，包括 {isolated.map(n => n.number + ' ' + n.title).join('、')}。
         </p>
       )}
 

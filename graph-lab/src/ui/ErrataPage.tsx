@@ -59,10 +59,9 @@ export function ErrataPage() {
   return (
     <div className="progress">
       <div className="section-head">
-        <div className="eyebrow">工具页 · 校勘清单</div>
         <h1>全书勘误汇总</h1>
         <div className="meta">
-          本表把各章正文里的勘误块聚合到一处，数据与讲义正文同源（不是另抄一份）。本次印刷为 2024 年 4 月第 1 版第 1 次印刷。
+          这里列出各章讲义中的勘误，依据教材 2024 年 4 月第 1 版第 1 次印刷核对。其他印次的页码和内容可能不同。
         </div>
       </div>
 

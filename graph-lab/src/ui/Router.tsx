@@ -22,15 +22,13 @@ if (typeof window !== 'undefined') {
   });
 }
 
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
 export function useRoute(): Route {
-  const [, force] = React.useReducer((x: number) => x + 1, 0);
-  React.useEffect(() => {
-    listeners.add(force);
-    return () => {
-      listeners.delete(force);
-    };
-  }, []);
-  return current;
+  return React.useSyncExternalStore(subscribe, () => current, () => current);
 }
 
 export function navigate(path: string, anchor?: string) {
@@ -58,6 +56,7 @@ export function Link({
       href={href}
       className={className}
       onClick={(e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
         const [p, a] = href.replace(/^#\/?/, '').split('#');
         navigate(p, a);

@@ -3,6 +3,8 @@ import type { Block, ErrataItem, SourceInfo } from '../content/types';
 import { RichText, MathBlock } from './RichText';
 import { FigureView } from './FigureView';
 import { CardsView, ExerciseView } from './ExerciseView';
+import { blockAnchor } from '../content/search';
+import { Icon } from './Icon';
 import { LabView } from '../labs/LabView';
 
 function SrcTag({ source }: { source?: SourceInfo }) {
@@ -57,23 +59,24 @@ function ErrataList({ items }: { items: ErrataItem[] }) {
   );
 }
 
-export function BlockView({ block, sectionId }: { block: Block; sectionId: string }) {
+export function BlockView({ block, sectionId, index }: { index: number; block: Block; sectionId: string }) {
+  const id = blockAnchor(index);
   switch (block.kind) {
     case 'p':
       return (
-        <p>
+        <p id={id}>
           <RichText text={block.text} /> <SrcTag source={block.source} />
         </p>
       );
     case 'heading':
       return block.level === 3 ? (
-        <h3 id={block.anchor}>{block.text}</h3>
+        <h3 id={block.anchor ?? id}><RichText text={block.text}/></h3>
       ) : (
-        <h4 id={block.anchor}>{block.text}</h4>
+        <h4 id={block.anchor ?? id}><RichText text={block.text}/></h4>
       );
     case 'list':
       return block.ordered ? (
-        <ol>
+        <ol id={id}>
           {block.items.map((it, i) => (
             <li key={i}>
               <RichText text={it} />
@@ -81,7 +84,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
           ))}
         </ol>
       ) : (
-        <ul>
+        <ul id={id}>
           {block.items.map((it, i) => (
             <li key={i}>
               <RichText text={it} />
@@ -93,7 +96,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       return (
         <div className="box definition" id={block.id}>
           <div className="label">
-            {block.label}
+            <RichText text={block.label} />
             <SrcTag source={block.source} />
           </div>
           <div>
@@ -111,11 +114,11 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       return (
         <div className="box theorem" id={block.id}>
           <div className="label">
-            {block.label}
+            <RichText text={block.label} />
             {block.logicalForm && <span className="src-tag">{block.logicalForm}条件</span>}
             <SrcTag source={block.source} />
           </div>
-          <div className="sub">它要解决的问题</div>
+          <div className="sub">问题</div>
           <div>
             <RichText text={block.problem} />
           </div>
@@ -132,7 +135,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
           </div>
           {block.proof && block.proof.length > 0 && (
             <details className="fold">
-              <summary>展开分步证明</summary>
+              <summary>分步证明</summary>
               <ol>
                 {block.proof.map((s, i) => (
                   <li key={i}>
@@ -155,7 +158,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
           )}
           {block.necessity && (
             <div className="callout warning" style={{ margin: '10px 0 0' }}>
-              <div className="title">去掉一个必要假设会怎样</div>
+              <div className="title">为什么需要这个条件？</div>
               <RichText text={block.necessity} />
             </div>
           )}
@@ -165,7 +168,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       return (
         <div className="box algorithm" id={block.id}>
           <div className="label">
-            {block.label}
+            <RichText text={block.label} />
             <SrcTag source={block.source} />
           </div>
           <div className="sub">输入</div>
@@ -210,7 +213,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
             <RichText text={block.complexity} /> · <RichText text={block.storage} />
           </div>
           <details className="fold">
-            <summary>Python 参考实现（已通过样例测试）</summary>
+            <summary>Python 参考实现</summary>
             <pre className="code">
               <div className="ln">
                 <span>{block.python}</span>
@@ -223,7 +226,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       return (
         <div className="box example" id={block.id}>
           <div className="label">
-            {block.label ?? '例'}
+            <RichText text={block.label ?? '例'} />
             <SrcTag source={block.source} />
           </div>
           <div>
@@ -245,20 +248,20 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       );
     case 'formula':
       return (
-        <div>
+        <div id={id}>
           <MathBlock tex={block.tex} />
           {block.label && (
             <div className="hint" style={{ textAlign: 'right', fontSize: 13 }}>
-              {block.label}
+              <RichText text={block.label} />
             </div>
           )}
         </div>
       );
     case 'table':
       return (
-        <div>
+        <div id={id}>
           <div className="sub" style={{ fontFamily: 'var(--font-ui)', fontSize: 13, color: 'var(--ink-3)' }}>
-            {block.caption} <SrcTag source={block.source} />
+            {block.caption && <RichText text={block.caption}/>} <SrcTag source={block.source} />
           </div>
           <div className="table-scroll">
             <table className="data">
@@ -288,8 +291,8 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       );
     case 'callout':
       return (
-        <div className={`callout ${block.tone}`}>
-          <div className="title">{block.title}</div>
+        <div id={id} className={`callout ${block.tone}`}>
+          <div className="title">{index === 0 && <Icon name="tip" size={20}/>}<RichText text={block.title}/></div>
           {block.text ? <RichText text={block.text} /> : null}
           {block.items?.length ? (
             <ul>
@@ -304,7 +307,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       );
     case 'errata':
       return (
-        <details className="fold">
+        <details id={id} className="fold">
           <summary>本节勘误核对（{block.items.length} 条）</summary>
           <ErrataList items={block.items} />
         </details>
@@ -317,7 +320,7 @@ export function BlockView({ block, sectionId }: { block: Block; sectionId: strin
       return <CardsView cards={block.cards} sectionId={sectionId} />;
     case 'cheatsheet':
       return (
-        <div className="table-scroll">
+        <div id={id} className="table-scroll">
           <table className="data">
             <thead>
               <tr>

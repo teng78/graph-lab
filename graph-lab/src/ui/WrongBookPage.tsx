@@ -93,7 +93,7 @@ export function WrongBookPage() {
   }, [wrong, scope, typeFilter]);
 
   const restore = (w: WrongRecord) => {
-    navigate(w.sectionId);
+    navigate(w.sectionId, w.labId ?? w.id);
     if (w.labId) {
       // 与 RailPanel 的用法保持一致：先跳小节，再走请求总线。
       requestRestore({ labId: w.labId, graph: w.graph, start: w.start, stepIndex: w.stepIndex });
@@ -108,9 +108,8 @@ export function WrongBookPage() {
   return (
     <div className="wrong-page">
       <div className="section-head">
-        <div className="eyebrow">错题本 · 本地保存</div>
         <h1>错题本</h1>
-        <div className="meta">错题在练习、实验提问与实验自测答错时自动收入，全部保存在本机浏览器。</div>
+        <div className="meta">练习和实验中答错的题会自动记在这里。点击章节名可以回到原题。</div>
       </div>
 
       <div className="statgrid">
@@ -181,7 +180,7 @@ export function WrongBookPage() {
       </div>
 
       {wrong.length === 0 ? (
-        <p className="empty">还没有错题记录。做练习或实验时答错会自动收进这里。</p>
+        <p className="empty">目前没有错题。</p>
       ) : shown.length === 0 ? (
         <p className="empty">
           当前筛选下没有错题（共 {wrong.length} 条记录，未解决 {stats.open} 条）。
@@ -228,7 +227,7 @@ export function WrongBookPage() {
                 </div>
 
                 <div className="wrong-foot no-print">
-                  <Link to={w.sectionId}>{sectionTitleOf(w.sectionId)}</Link>
+                  <Link to={w.sectionId + '#' + (w.labId ?? w.id)}>{sectionTitleOf(w.sectionId)}</Link>
                   <span className="grow" />
                   <label className="field">
                     错误类型

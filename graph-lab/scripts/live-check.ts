@@ -30,7 +30,7 @@ try {
       bad: document.querySelectorAll('.feedback.bad').length,
       missing: document.querySelectorAll('.xref.missing').length,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      toc: Array.from(document.querySelectorAll('.toc button')).map((b) => b.textContent?.trim() ?? ''),
+      toc: Array.from(document.querySelectorAll('.toc .chapter-no')).map((b) => b.textContent?.trim() ?? ''),
     }));
     console.log(`${r} → h1「${info.h1}」katexErr=${info.katexErr} bad=${info.bad} missing=${info.missing} overflow=${info.overflow}`);
     if (!info.h1) problems.push(`${r}：没有 h1`);
@@ -38,7 +38,7 @@ try {
     if (info.bad) problems.push(`${r}：未实现互动 ${info.bad} 处`);
     if (info.missing) problems.push(`${r}：坏引用 ${info.missing} 处`);
     if (info.overflow > 0) problems.push(`${r}：横向溢出 ${info.overflow}px`);
-    if (r === 'sec-2-2' && !info.toc.some((t) => t.includes('第 9 章'))) problems.push('目录里没有第 9 章');
+    if (r === 'sec-2-2' && !info.toc.includes('09')) problems.push('目录里没有第 9 章');
     if (r === 'sec-2-2') await page.screenshot({ path: resolve(shots, 'live-1440.png'), fullPage: false });
   }
 

@@ -1,10 +1,8 @@
 import React from 'react';
 import { chapters, sectionById } from '../content';
-import { buildIndex, searchIndex } from '../content/search';
 import { navigate, useRoute } from './Router';
 import { SectionView } from './SectionView';
 import { RailPanel } from './RailPanel';
-import { SearchPanel } from './SearchPanel';
 import { ProgressBoard } from './ProgressBoard';
 import { CardsPage } from './CardsPage';
 import { WrongBookPage } from './WrongBookPage';
@@ -14,6 +12,9 @@ import { KnowledgeMap } from './KnowledgeMap';
 import { ErrataPage } from './ErrataPage';
 import { KeyboardHelp, useKeyboardShortcuts } from './KeyboardHelp';
 import { useProgress } from '../store/progress';
+import { Icon, type IconName } from './Icon';
+import { SearchBox } from './SearchPanel';
+const graphLogo = new URL('../../graph.svg', import.meta.url).href;
 
 const THEME_LABEL = { light: '浅色', dark: '深色', auto: '跟随系统' } as const;
 
@@ -41,14 +42,19 @@ export function App() {
   const lastSection = useProgress((s) => s.lastSection);
   const hydrate = useProgress((s) => s.hydrate);
 
-  const [query, setQuery] = React.useState('');
-  const [tocOpen, setTocOpen] = React.useState(false);
-  const [openChapters, setOpenChapters] = React.useState<Record<number, boolean>>({});
+  const hydrated = useProgress((s) => s.hydrated);
+  const narrow = useSmallScreen(899);
+  const overlayRail = useSmallScreen(1159);
+  const [drawer, setDrawer] = React.useState<'toc' | 'rail' | null>(null);
+  const [expanded, setExpanded] = React.useState<Record<number, boolean>>({});
+  const path = route.path || (sectionById.has(lastSection) ? lastSection : 'sec-2-2');
+  const section = sectionById.get(path);
+  const tool = TOOLS.find((t) => t.id === path);
+  const resume = sectionById.has(lastSection) ? lastSection : 'sec-2-2';
+  const showToc = narrow ? drawer === 'toc' : !tocCollapsed;
+  const showRail = overlayRail ? drawer === 'rail' : !railCollapsed;
 
-  React.useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
-
+  React.useEffect(() => { void hydrate(); }, [hydrate]);
   React.useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
@@ -64,136 +70,156 @@ export function App() {
     document.documentElement.dataset.reduceMotion = reduceMotion ? '1' : '0';
   }, [reduceMotion]);
 
-  const index = React.useMemo(() => buildIndex(chapters), []);
-
-  const path = route.path || lastSection || 'sec-2-2';
-  const section = sectionById.get(path);
-  const tool = TOOLS.find((t) => t.id === path);
-  const isBoard = path === 'progress';
-
   React.useEffect(() => {
-    if (!route.path && section) navigate(section.id);
-  }, [route.path, section]);
-
-  React.useEffect(() => {
-    if (route.anchor) {
-      const el = document.getElementById(route.anchor);
-      if (el) el.scrollIntoView({ block: 'start' });
-    } else {
-      window.scrollTo(0, 0);
+    if (!hydrated) return;
+    if (!route.path) {
+      window.location.replace(`#/${path}`);
+      return;
     }
-  }, [route.path, route.anchor]);
+    document.title = `${section?.title ?? tool?.label ?? '未找到页面'} · 图论实验室`;
+    setDrawer(null);
+    const el = route.anchor ? document.getElementById(route.anchor) : null;
+    if (el) el.scrollIntoView({ block: 'start' });
+    else window.scrollTo(0, 0);
+  }, [route, hydrated, path, section, tool]);
 
-  const hits = React.useMemo(() => (query.trim() ? searchIndex(index, query) : []), [index, query]);
+  React.useEffect(() => {
+    if (section) setExpanded((old) => ({ ...old, [section.chapter]: true }));
+  }, [section]);
 
-  const toggleChapter = (n: number) => setOpenChapters((o) => ({ ...o, [n]: !(o[n] ?? n === section?.chapter) }));
+  React.useEffect(() => {
+    const nav = document.querySelector('.toc');
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && current) {
+      const y = current.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+      if (y < 0 || y > nav.clientHeight - 55) nav.scrollTop += y - nav.clientHeight / 2;
+    }
+  }, [showToc, path, hydrated, expanded]);
 
-  const cycleTheme = () => {
-    const order: (typeof theme)[] = ['auto', 'light', 'dark'];
-    setTheme(order[(order.indexOf(theme) + 1) % order.length]);
-  };
+  React.useEffect(() => setDrawer(null), [narrow, overlayRail]);
+
+  if (!hydrated) return <p className="loading" role="status">正在读取学习记录…</p>;
+
+  const link = (id: string, label: string, icon: IconName) => (
+    <a key={id} href={`#/${id}`} aria-current={path === id ? 'page' : undefined} onClick={() => setDrawer(null)}>
+      <Icon name={icon} size={17} />{label}
+    </a>
+  );
+  const tools = TOOLS.map((t) => link(t.id, t.label, t.id as IconName));
+  const themeOrder = ['auto', 'light', 'dark'] as const;
+  const nextTheme = themeOrder[(themeOrder.indexOf(theme) + 1) % themeOrder.length];
+  const toc = (
+    <nav className="toc" aria-label="目录">
+      <div className="toc-head">
+        <h2>课程目录</h2>
+        <button className="icon-btn" aria-label="收起目录" title="收起目录"
+          onClick={() => narrow ? setDrawer(null) : setLayout({ tocCollapsed: true })}>
+          <Icon name={narrow ? 'close' : 'panel'} size={17} />
+        </button>
+      </div>
+      {chapters.map((ch) => {
+        const open = expanded[ch.number] ?? ch.number === section?.chapter;
+        const exam = ch.number === 11 || ch.number === 12;
+        return (
+          <div className="chapter" key={ch.number}>
+            {ch.number === 11 && <h2>往年卷与附录</h2>}
+            <button className={ch.number === section?.chapter ? 'reading' : ''}
+              onClick={() => setExpanded((old) => ({ ...old, [ch.number]: !open }))} aria-expanded={open}>
+              {ch.number < 11 && <span className="chapter-no">{String(ch.number).padStart(2, '0')}</span>}
+              {exam ? (ch.number === 11 ? '2024 秋期末卷' : '2023 秋期末卷') : ch.title}
+              <Icon name="arrow" size={15} />
+            </button>
+            {open && ch.sections.map((sec) => (
+              <a key={sec.id} className="sec" href={`#/${sec.id}`}
+                aria-current={sec.id === path ? 'page' : undefined}
+                onClick={() => setDrawer(null)}>
+                <span>{sec.number}</span> {sec.title}
+              </a>
+            ))}
+          </div>
+        );
+      })}
+      <div className="tools">
+        <h2>学习工具</h2>
+        {narrow && tools.slice(0, 4)}
+        {tools.slice(4)}
+        <button aria-pressed={reduceMotion} onClick={() => setLayout({ reduceMotion: !reduceMotion })}>
+          <Icon name="motion" size={17} />减少动效 {reduceMotion && <Icon name="check" size={16} />}
+        </button>
+      </div>
+    </nav>
+  );
+  const rail = section && (
+    <aside className="rail" aria-label="本节侧栏">
+      {overlayRail && <button className="icon-btn close-rail" onClick={() => setDrawer(null)} aria-label="关闭本节侧栏">
+        <Icon name="close" /></button>}
+      <RailPanel key={section.id} section={section} />
+    </aside>
+  );
 
   return (
-    <div className="app">
-      <nav className={`toc ${tocCollapsed ? 'collapsed' : ''} ${tocOpen ? 'open' : ''}`} aria-label="目录">
-        <div className="toc-head">
-          {!tocCollapsed && <h2>目录</h2>}
-          <button
-            className="ghost"
-            onClick={() => setLayout({ tocCollapsed: !tocCollapsed })}
-            aria-label={tocCollapsed ? '展开目录' : '收起目录'}
-          >
-            {tocCollapsed ? '»' : '«'}
+    <>
+      <header className="topbar no-print">
+        {(narrow || tocCollapsed) && (
+          <button className="icon-btn" onClick={() => narrow ? setDrawer('toc') : setLayout({ tocCollapsed: false })} aria-label="打开目录">
+            <Icon name="menu" size={20} />
           </button>
-        </div>
-        {!tocCollapsed &&
-          TOOLS.map((t) => (
-            <button
-              key={t.id}
-              className={`sec ${path === t.id ? 'current' : ''}`}
-              onClick={() => {
-                navigate(t.id);
-                setTocOpen(false);
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        {!tocCollapsed &&
-          chapters.map((ch) => {
-            const open = openChapters[ch.number] ?? ch.number === section?.chapter;
-            return (
-              <div className="chapter" key={ch.number}>
-                <button onClick={() => toggleChapter(ch.number)} aria-expanded={open}>
-                  {open ? '▾' : '▸'} 第 {ch.number} 章 {ch.title}
-                </button>
-                {open &&
-                  ch.sections.map((sec) => (
-                    <button
-                      key={sec.id}
-                      className={`sec ${sec.id === path ? 'current' : ''}`}
-                      onClick={() => {
-                        navigate(sec.id);
-                        setTocOpen(false);
-                      }}
-                    >
-                      {sec.number} {sec.title}
-                      <span className="pg">{sec.page}</span>
-                    </button>
-                  ))}
-              </div>
-            );
-          })}
-      </nav>
-
-      <main className="main">
-        <div className="topbar no-print">
-          <button className="ghost mobile-only" onClick={() => setTocOpen((o) => !o)} aria-label="打开目录">
-            ☰
-          </button>
-          <span className="grow" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索术语、定理、算法、题号…"
-            aria-label="搜索"
-          />
-          <button onClick={cycleTheme}>主题：{THEME_LABEL[theme]}</button>
-          <button className={isBoard ? 'active' : ''} onClick={() => navigate(isBoard ? lastSection || 'sec-2-2' : 'progress')}>
-            {isBoard ? '回到讲义' : '进度表'}
-          </button>
-          <button
-            onClick={() => setLayout({ reduceMotion: !reduceMotion })}
-            className={reduceMotion ? 'active' : ''}
-          >
-            {reduceMotion ? '已减少动效' : '减少动效'}
-          </button>
-          <button className="rail-toggle" onClick={() => setLayout({ railCollapsed: !railCollapsed })}>
-            {railCollapsed ? '打开侧栏' : '收起侧栏'}
-          </button>
-        </div>
-
-        {query.trim() ? (
-          <SearchPanel hits={hits} query={query} onPick={() => setQuery('')} />
-        ) : tool ? (
-          <tool.Comp />
-        ) : section ? (
-          <SectionView key={section.id} section={section} />
-        ) : (
-          <div className="notfound">
-            <h2>没有找到这一节</h2>
-            <p>路径「{path}」不在当前内容里。</p>
-            <button className="primary" onClick={() => navigate(lastSection || 'sec-2-2')}>
-              回到上次阅读的位置
-            </button>
-          </div>
         )}
-      </main>
+        <a className="brand" href={`#/${resume}`} aria-label="Graph Lab · 回到讲义">
+          <img src={graphLogo} width="33" height="33" alt="" />
+          <span>Graph Lab</span><small>图论与算法</small>
+        </a>
+        <SearchBox />
+        {!narrow && <nav aria-label="学习工具">{tool && link(resume, '讲义', 'book')}{tools.slice(0, 4)}</nav>}
+        <button className="icon-btn theme-btn" title={`当前${THEME_LABEL[theme]}，切换为${THEME_LABEL[nextTheme]}`}
+          aria-label={`切换为${THEME_LABEL[nextTheme]}主题`} onClick={() => setTheme(nextTheme)}>
+          <Icon name={theme} size={19} />
+        </button>
+        {section && <button className="icon-btn" aria-label={showRail ? '收起本节侧栏' : '打开本节侧栏'}
+          title="本节目录与笔记" onClick={() => overlayRail ? setDrawer('rail') : setLayout({ railCollapsed: !railCollapsed })}>
+          <Icon name={overlayRail ? 'list' : 'panel'} size={19} />
+        </button>}
+      </header>
+      <div className="app">
+        {!narrow && showToc && toc}
+        <main className={section ? 'main' : 'main wide'}>
+          {tool ? <tool.Comp /> : section ? <SectionView key={section.id} section={section} /> : (
+            <div className="notfound">
+              <h1>没有找到这一节</h1>
+              <button className="primary" onClick={() => navigate(resume)}>继续上次的阅读</button>
+            </div>
+          )}
+        </main>
+        {!overlayRail && showRail && rail}
+      </div>
+      {drawer && <Drawer side={drawer} close={() => setDrawer(null)}>{drawer === 'rail' ? rail : toc}</Drawer>}
+    </>
+  );
+}
 
-      <aside className={`rail ${railCollapsed ? 'collapsed' : ''}`}>
-        {!railCollapsed && section && <RailPanel section={section} />}
-      </aside>
-    </div>
+function useSmallScreen(max: number) {
+  const media = React.useMemo(() => window.matchMedia(`(max-width: ${max}px)`), [max]);
+  const [matches, setMatches] = React.useState(media.matches);
+  React.useEffect(() => {
+    const update = () => setMatches(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [media]);
+  return matches;
+}
+
+function Drawer({ side, close, children }: { side: 'toc' | 'rail'; close: () => void; children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog className={`drawer drawer-${side}`} ref={ref} onCancel={close}
+      aria-label={side === 'toc' ? '章节导航' : '目录与笔记'}
+      onClick={(e) => { if (e.target === ref.current || (e.target as HTMLElement).closest('a')) close(); }}>
+      {children}
+    </dialog>
   );
 }

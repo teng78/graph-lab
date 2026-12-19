@@ -1333,7 +1333,7 @@ export interface FaceColoringResult {
 
 export const FACE_COLORING_PSEUDOCODE = [
   '由旋转系统求面，构造对偶图：每个面一个顶点，每条非自环边一条对偶边',
-  '桥 → 对偶图里的自环（面与自己相邻），此时不存在合法面染色',
+  '桥的两侧属于同一面，按实验的两侧异色规则无法着色',
   '面按「相邻面数」降序排列，加速回溯',
   'k 从 1 递增，逐一尝试用 k 种颜色给对偶图染色',
   '最小的可行 k 就是面色数（平面图 ≤ 4，四色定理）',
@@ -1342,7 +1342,7 @@ export const FACE_COLORING_PSEUDOCODE = [
 export const FACE_COLORING_PRECONDITIONS = [
   '需要先给出旋转系统（rotationFromPositions 或 runPlanarEmbedding 的结果）',
   `面数 ≤ ${FACE_COLORING_LIMIT}：回溯是指数级的，超过规模会直接报错`,
-  '原图有桥时对偶图出现自环，面与自己相邻，不存在合法面染色，函数会明确说明',
+  '实验要求每条边的两侧异色。地图染色只要求相邻的不同面异色，允许桥的两侧同色',
   '本函数是回溯求精确值，不依赖四色定理',
 ];
 
@@ -1419,8 +1419,8 @@ export function runFaceColoring(g: Graph, rotation: Rotation): AlgorithmRun<Face
   );
 
   if (selfLoops.length > 0) {
-    const note = `对偶图含 ${selfLoops.length} 条自环（原图有桥），面与自己相邻，不存在合法面染色。`;
-    push('infeasible', 2, '对偶图有自环：无法面染色', note);
+    const note = `对偶图含 ${selfLoops.length} 条自环。桥的两侧属于同一个面，无法满足实验的两侧异色规则。地图染色只要求不同的相邻面异色。`;
+    push('infeasible', 2, '有桥，无法让每条边的两侧都异色', note);
     return {
       steps,
       result: { numColors: -1, colors: [], note },

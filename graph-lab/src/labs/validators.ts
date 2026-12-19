@@ -69,7 +69,7 @@ const REGISTRY: Record<string, Validator> = {
   /** 输入一个整数，判定是否等于某个由算法算出的量 */
   number: (g, input, params) => {
     const got = Number(input.trim());
-    if (!Number.isFinite(got)) return { ok: false, reason: '请输入一个数字。' };
+    if (!input.trim() || !Number.isFinite(got)) return { ok: false, reason: '请输入一个数字。' };
     const expect = Number(params?.expect);
     if (!Number.isFinite(expect)) return { ok: false, reason: '本题缺少期望值配置。' };
     return got === expect

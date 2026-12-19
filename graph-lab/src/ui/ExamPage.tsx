@@ -301,17 +301,14 @@ export function ExamPage() {
     return (
       <div className="exam-page">
         <div className="section-head">
-          <div className="eyebrow">模拟卷 · 固定抽题</div>
           <h1>模拟卷</h1>
           <div className="meta">
-            两套固定卷，题目全部来自各章真实练习题。交卷后客观题自动判分并给出解析，证明题对照自评要点自行给分；
-            成绩保存在本机浏览器。
+            这两套卷子从各章练习中选题。交卷后可查看客观题得分和解析，证明题请对照评分要点自评。
           </div>
         </div>
 
         <p className="exam-pool-note">
-          当前题库：{chapters.length ? chapters.map((c) => `第 ${c.number} 章 ${c.title}`).join('、') : '暂无章节'}
-          ，共 {pool.length} 道练习题。
+          题库共 {pool.length} 题。重复打开同一套试卷时，题目和顺序不变。
         </p>
 
         <div className="exam-cards">
@@ -325,7 +322,7 @@ export function ExamPage() {
                   题量：客观 {def.objectiveCount} + 证明 {def.proofCount} = {def.objectiveCount + def.proofCount} 题
                 </li>
                 <li>建议时长：{def.minutes} 分钟（不强制交卷）</li>
-                <li>题库实际可组：{built.length} 题</li>
+                <li>本卷共 {built.length} 题</li>
               </ul>
               {built.shortfall.length > 0 && (
                 <div className="callout warning exam-shortfall">

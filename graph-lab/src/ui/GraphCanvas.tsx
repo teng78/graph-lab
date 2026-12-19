@@ -377,6 +377,15 @@ export function GraphCanvas(props: GraphCanvasProps) {
     return { d: `M ${sx} ${sy} L ${ex} ${ey}`, mx: (sx + ex) / 2, my: (sy + ey) / 2, ux, uy };
   };
 
+  const vertexAction = Boolean(onVertexClick || onSelectVertex || (!readOnly &&
+    (curMode === 'delete' ? onDeleteVertex : curMode === 'add-edge' && onAddEdge)));
+  const edgeAction = Boolean(onEdgeClick || onSelectEdge || (!readOnly && curMode === 'delete' && onDeleteEdge));
+  const selectEdge = (id: EdgeId) => {
+    onSelectEdge?.(id);
+    onEdgeClick?.(id);
+    if (!readOnly && curMode === 'delete') onDeleteEdge?.(id);
+  };
+
   const usedEdgeTags = new Set<string>();
   const usedVertexTags = new Set<string>();
 
@@ -412,11 +421,12 @@ export function GraphCanvas(props: GraphCanvasProps) {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        role="img"
+        role={edgeAction || vertexAction ? "group" : "img"}
         aria-label={ariaLabel ?? '图的可视化'}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
+        onPointerCancel={onPointerUp}
         onClick={onBackgroundClick}
         style={height ? { maxHeight: height } : undefined}
       >
@@ -445,15 +455,22 @@ export function GraphCanvas(props: GraphCanvasProps) {
           return (
             <g
               key={e.id}
-              style={{ cursor: readOnly ? 'default' : 'pointer' }}
+              style={{ cursor: edgeAction ? 'pointer' : 'default' }}
+              tabIndex={edgeAction ? 0 : undefined}
+              role={edgeAction ? 'button' : undefined}
+              aria-label={edgeAction ? `边 ${pos.get(e.u)?.label} 到 ${pos.get(e.v)?.label}${st.tag ? '（' + st.tag + '）' : ''}` : undefined}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  selectEdge(e.id);
+                }
+              }}
               onClick={(ev) => {
                 ev.stopPropagation();
-                onSelectEdge?.(e.id);
-                onEdgeClick?.(e.id);
-                if (!readOnly && curMode === 'delete') onDeleteEdge?.(e.id);
+                selectEdge(e.id);
               }}
             >
-              <path d={p.d} stroke="transparent" strokeWidth={14} fill="none" />
+              <path d={p.d} vectorEffect="non-scaling-stroke" stroke="transparent" strokeWidth={16} fill="none" />
               {st.double && (
                 <path
                   d={p.d}
@@ -511,11 +528,12 @@ export function GraphCanvas(props: GraphCanvasProps) {
             <g
               key={v.id}
               transform={`translate(${v.x}, ${v.y})`}
-              style={{ cursor: readOnly ? 'default' : 'grab', opacity: st.opacity ?? 1 }}
+              style={{ cursor: !readOnly && onMoveVertex ? 'grab' : vertexAction ? 'pointer' : 'default',
+                touchAction: !readOnly && onMoveVertex ? 'none' : 'auto', opacity: st.opacity ?? 1 }}
               onPointerDown={(e) => onPointerDownVertex(e, v.id)}
               onClick={(e) => e.stopPropagation()}
-              tabIndex={0}
-              role="button"
+              tabIndex={vertexAction ? 0 : undefined}
+              role={vertexAction ? 'button' : undefined}
               aria-label={`顶点 ${v.label}${st.tag ? `（${st.tag}）` : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {

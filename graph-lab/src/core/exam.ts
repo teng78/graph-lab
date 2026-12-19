@@ -4,6 +4,7 @@
 import type { Chapter, Exercise } from '../content/types';
 import type { ExamPaperDef } from '../content/exams';
 import { specToGraph } from '../content/spec';
+import { emptyGraph } from './graph';
 import { getValidator } from '../labs/validators';
 
 /** 试卷定义在 src/content/exams.ts，这里转出以便组卷调用方只依赖本模块 */
@@ -301,7 +302,8 @@ export function gradeObjective(
 
   if (ex.validator) {
     const validator = getValidator(ex.validator);
-    const graph = ex.graph ? specToGraph(ex.graph) : null;
+    // 数值题只比较期望值。其余判定器仍要求题面提供图。
+    const graph = ex.graph ? specToGraph(ex.graph) : ex.validator === 'number' ? emptyGraph(false) : null;
     if (!validator || !graph) {
       return {
         correct: false,

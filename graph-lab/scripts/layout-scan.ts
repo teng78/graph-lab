@@ -119,3 +119,5 @@ writeFileSync(out, lines.join('\n') + '\n', 'utf8');
 console.log(`扫描 ${sections.length} 节 × ${VIEWPORTS.length} 档视口，问题 ${findings.length} 条`);
 for (const f of findings) console.log(`  ✗ ${f.section} @ ${f.viewport}：${f.problems.join('；')}`);
 console.log(`报告已写入 ${out}`);
+
+if (findings.length) process.exitCode = 1;

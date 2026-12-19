@@ -1,0 +1,153 @@
+.tj-late .late-pair,
+.tj-late .late-three,
+.tj-late .late-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin: 14px 0;
+}
+.tj-late .late-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.tj-late .late-groups {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
+  gap: 8px;
+  font-size: 14px;
+}
+.tj-late .late-groups > div,
+.tj-late .late-case {
+  padding: 10px 12px;
+  background: var(--paper-2);
+  border-radius: 8px;
+}
+.tj-late .late-pair > div {
+  min-width: 0;
+}
+.tj-late button,
+.tj-late select {
+  min-height: 38px;
+}
+.tj-late .late-equation {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  margin-block: 8px;
+}
+.tj-late .late-mat {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  border-inline: 2px solid var(--ink-2);
+  border-radius: 9px;
+  max-width: 100%;
+  padding: 4px 9px;
+  text-align: center;
+  min-width: 4.6em;
+}
+.tj-late .late-mat input[type='text'] {
+  font-size: 16px;
+  width: 72px;
+  text-align: center;
+  padding: 5px;
+  min-height: 40px;
+}
+.tj-late .late-mat input[aria-invalid='true'] {
+  border-color: var(--crimson);
+}
+.tj-late .late-cayley {
+  border-collapse: collapse;
+  width: 100%;
+  font: 14px/1.35 var(--font-mono);
+  margin-top: 6px;
+  text-align: center;
+}
+.tj-late .late-cayley :is(th, td) {
+  border: 1px solid var(--rule);
+  padding: 0;
+  min-width: 30px;
+  height: 31px;
+}
+.tj-late .late-cayley th {
+  background: var(--paper-2);
+}
+.tj-late .late-cayley button {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font: inherit;
+  padding: 2px;
+  background: transparent;
+}
+.tj-late .late-cayley button:focus-visible {
+  outline-offset: -3px;
+}
+.tj-late .late-cayley .late-mark {
+  background: var(--tint);
+}
+.tj-late .late-cayley .late-selected {
+  color: var(--deep);
+  background: var(--selected);
+}
+.tj-late .late-cayley button[aria-pressed='true'] {
+  font-weight: bold;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+.tj-late .late-map {
+  display: grid;
+  margin: 10px 0;
+  gap: 3px;
+  min-height: 162px;
+  align-content: start;
+}
+.tj-late .late-map > div {
+  display: grid;
+  text-align: center;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: var(--paper);
+  font: 16px/30px var(--font-mono);
+  border-radius: 4px;
+}
+.tj-late .late-map .late-zero {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.tj-late :is(.late-groups, .late-map) .late-yes {
+  background: var(--selected);
+  color: var(--deep-2);
+}
+@container (max-width: 540px) {
+  .tj-late .late-pair,
+  .tj-late .late-three {
+    grid-template-columns: 1fr;
+  }
+  .tj-late .late-map {
+    min-height: auto;
+  }
+}
+@media (pointer: coarse) {
+  .tj-late select,
+  .tj-late button,
+  .tj-late .late-cayley button {
+    min-height: 42px;
+  }
+  .tj-late .late-cayley :is(th, td) {
+    min-width: 41px;
+  }
+}
+@media print {
+  .tj-late .late-pair {
+    grid-template-columns: 1fr;
+  }
+  .tj-late .late-cayley :is(th, td) {
+    min-width: 0;
+  }
+}

@@ -152,6 +152,7 @@ interface Store extends ProgressState {
   hydrated: boolean;
   hydrate: () => Promise<void>;
   visit: (sectionId: string, anchor?: string) => void;
+  rememberAnchor: (anchor?: string) => void;
   setCompleted: (sectionId: string, done: boolean) => void;
   toggleBookmark: (key: string) => void;
   setNote: (key: string, text: string) => void;
@@ -260,6 +261,7 @@ export const useProgress = create<Store>((set, get) => {
       if (best) set({ ...best, hydrated: true });
       else set({ hydrated: true });
     },
+    rememberAnchor: (lastAnchor) => apply(() => ({ lastAnchor })),
     visit: (sectionId, anchor) =>
       apply((s) => {
         const prev = s.sections[sectionId] ?? { visits: 0, completed: false, lastAt: 0 };
@@ -344,6 +346,9 @@ export const useProgress = create<Store>((set, get) => {
       const d = data as Partial<ProgressState> & { exportedAt?: string };
       if (!d || typeof d !== 'object' || d.version !== STORE_VERSION) {
         return { ok: false, error: `版本不匹配（需要 version = ${STORE_VERSION}）` };
+      }
+      if ('courseId' in d && d.courseId !== 'graph-lab') {
+        return { ok: false, error: '这份备份不属于图论与算法。' };
       }
       const cur = snapshot(get());
       const diff: string[] = [];

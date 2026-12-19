@@ -1,0 +1,39 @@
+.topbar .brand:has(+ .course-switch) {
+  margin-right: 0;
+}
+.topbar .course-switch {
+  color: var(--ink-2);
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-left-color: var(--rule);
+  padding: 5px 2px 5px 9px;
+  cursor: pointer;
+  margin-right: 10px;
+  flex: none;
+}
+.topbar .course-switch:hover {
+  color: var(--deep);
+  border-color: var(--rule);
+  border-radius: 5px;
+}
+@media (max-width: 1120px) {
+  .topbar .course-switch {
+    margin-right: 0;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 690px) {
+  .topbar .brand:has(+ .course-switch) span {
+    display: none;
+  }
+  .topbar .course-switch {
+    border: 0;
+    font-size: 13px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 360px) {
+  .topbar .brand:has(+ .course-switch) {
+    display: none;
+  }
+}

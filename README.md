@@ -1,5 +1,19 @@
 # 图论实验室（GraphLab）
 
+在原站顶部的课程下拉框中切换 **图论与算法** 和 **抽象代数**。默认入口仍回到图论讲义。首次选择抽象代数进入[四周目录](https://teng78.github.io/graph-lab/#/algebra)，可从 [3.1 整数等价类与对称](https://teng78.github.io/graph-lab/#/algebra/3.1) 开始。以后切换课程时回到各自上次阅读的小节和链接锚点。两门课程沿用同一个启动命令、静态构建与部署地址。
+
+### TJ 抽象代数
+
+依 Thomas W. Judson 的 *Abstract Algebra: Theory and Applications*（2015）与中文选译本编写。四个课次为 3-14 至 3-17，收录第 3、4、5、6、8、9、10 章及第 12、16 章前两节。23 节各有推导、实验、三道原创自测和三张卡片。每周复习页可直接打印。261 道教材题按原节号列出题号、页码、提示和选解状态，另有 17 条参考阅读。教材索引与复习页不计入已完成节数。
+
+- [6.1 追踪左右陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1)可比较复合顺序、交换编号牌、换子群和回放错题。
+- [8.3 编辑生成矩阵与校验矩阵](https://teng78.github.io/graph-lab/#/algebra/8.3#lab-8.3)可逐格核对秩、乘积和伴随式。
+- [12.1 矩阵与平面变换](https://teng78.github.io/graph-lab/#/algebra/12.1#lab-12.1)可观察单位正方形、行列式和正交性。
+
+详见[逐节覆盖表](./graph-lab/docs/algebra-coverage.md)、[开发与接入记录](./PROGRESS-ALGEBRA.md)、[教材署名与校核](https://teng78.github.io/graph-lab/#/algebra/sources)和[测试结果](./graph-lab/docs/test-results.md)。教材改编讲义按 [GNU FDL](./graph-lab/public/GFDL-1.3.txt) 1.2 或更高版本发布。
+
+### 图论与算法
+
 《图论与算法》（程龚，清华大学出版社）配套的中文交互式**复习**网站：按节给出考点速览、定义、定理分步证明、算法伪代码与 Python 参考实现，配真实算法驱动的互动实验、原创练习、复习卡、错题本、进度表与两套往年卷（整卷审阅 + 每题精讲）。
 
 > 定位是**快速复习**，不是从零入门：每节开头直接给判据与易错点。
@@ -18,6 +32,7 @@ npm run dev          # http://localhost:5173/#/sec-2-2
 
 ```bash
 npm run typecheck    # tsc --noEmit
+npm run check:algebra  # TJ 课程范围、页码、题卡、实验与公式检查
 npm test             # Vitest 单测（算法层）
 npm run e2e          # Playwright 三档视口巡检（复用已运行的 dev server）
 npm run build        # 生产构建到 dist/
@@ -63,6 +78,8 @@ PROGRESS.md            进度账本（跨会话续做）
 ```
 
 ## 数据与隐私
+
+- 在各自课程的备份页导入或导出。旧图论 JSON 保持兼容，抽象代数备份标有 `tj-algebra`，两者不可互导。Anki 文件也按课程导出。抽象代数的 `/` 聚焦搜索，`j`、`k` 切换小节，`p`、`w`、`c`、`b`、`m` 分别打开进度、错题、卡片、备份与知识关系。
 
 - 学习记录（阅读、练习、错题、复习卡进度、笔记、模拟卷）**只保存在本机浏览器**，可在「备份」页导出/导入 JSON。
 - 教材 PDF、页图与转写笔记位于 `materials/`，已加入 `.gitignore`，不进入前端构建产物；本项目不向任何公共网络上传教材或用户数据。

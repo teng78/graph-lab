@@ -2,7 +2,7 @@ import React from 'react';
 import type { Section } from '../content/types';
 import { Icon } from './Icon';
 import { BlockView } from './BlockView';
-import { Link } from './Router';
+import { Link, useRoute } from './Router';
 import { useProgress } from '../store/progress';
 import { chapterOf, prevNext } from '../content';
 
@@ -13,9 +13,15 @@ export function SectionView({ section }: { section: Section }) {
   const toggleBookmark = useProgress((s) => s.toggleBookmark);
   const done = useProgress((s) => s.sections[section.id]?.completed ?? false);
 
+  const { anchor } = useRoute();
   React.useEffect(() => {
-    visit(section.id);
+    visit(section.id, anchor);
   }, [section.id, visit]);
+
+  React.useEffect(() => {
+    const current = useProgress.getState();
+    if (current.lastSection === section.id && current.lastAnchor !== anchor) current.rememberAnchor(anchor);
+  }, [section.id, anchor]);
 
   const chapter = chapterOf(section);
   const { prev, next } = prevNext(section.id);

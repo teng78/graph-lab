@@ -284,6 +284,9 @@ export function parseBackup(text: string, expectedVersion: number = STORE_VERSIO
     };
   }
 
+  if ('courseId' in raw && raw.courseId !== 'graph-lab') {
+    return { ok: false, code: 'invalid-field', field: 'courseId', error: '这份备份不属于图论与算法，请切换至对应课程。' };
+  }
   if (typeof raw.version !== 'number') {
     return {
       ok: false,

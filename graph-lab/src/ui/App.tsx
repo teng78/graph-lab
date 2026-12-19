@@ -14,6 +14,8 @@ import { KeyboardHelp, useKeyboardShortcuts } from './KeyboardHelp';
 import { useProgress } from '../store/progress';
 import { Icon, type IconName } from './Icon';
 import { SearchBox } from './SearchPanel';
+import { CourseSwitch } from './CourseSwitch';
+const Algebra = React.lazy(() => import('../algebra/Course'));
 const graphLogo = new URL('../../graph.svg', import.meta.url).href;
 
 const THEME_LABEL = { light: '浅色', dark: '深色', auto: '跟随系统' } as const;
@@ -31,6 +33,14 @@ const TOOLS: { id: string; label: string; Comp: React.ComponentType }[] = [
 ];
 
 export function App() {
+  const { path } = useRoute();
+  if (path === 'algebra' || path.startsWith('algebra/')) {
+    return <React.Suspense fallback={<p className="loading" role="status">正在打开抽象代数…</p>}><Algebra /></React.Suspense>;
+  }
+  return <GraphCourse />;
+}
+
+function GraphCourse() {
   const route = useRoute();
   useKeyboardShortcuts();
   const theme = useProgress((s) => s.theme);
@@ -167,8 +177,9 @@ export function App() {
         )}
         <a className="brand" href={`#/${resume}`} aria-label="Graph Lab · 回到讲义">
           <img src={graphLogo} width="33" height="33" alt="" />
-          <span>Graph Lab</span><small>图论与算法</small>
+          <span>Graph Lab</span>
         </a>
+        <CourseSwitch />
         <SearchBox />
         {!narrow && <nav aria-label="学习工具">{tool && link(resume, '讲义', 'book')}{tools.slice(0, 4)}</nav>}
         <button className="icon-btn theme-btn" title={`当前${THEME_LABEL[theme]}，切换为${THEME_LABEL[nextTheme]}`}
@@ -197,7 +208,7 @@ export function App() {
   );
 }
 
-function useSmallScreen(max: number) {
+export function useSmallScreen(max: number) {
   const media = React.useMemo(() => window.matchMedia(`(max-width: ${max}px)`), [max]);
   const [matches, setMatches] = React.useState(media.matches);
   React.useEffect(() => {
@@ -208,7 +219,7 @@ function useSmallScreen(max: number) {
   return matches;
 }
 
-function Drawer({ side, close, children }: { side: 'toc' | 'rail'; close: () => void; children: React.ReactNode }) {
+export function Drawer({ side, close, children }: { side: 'toc' | 'rail'; close: () => void; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDialogElement>(null);
   React.useLayoutEffect(() => {
     const el = ref.current!;

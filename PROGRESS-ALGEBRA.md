@@ -1,5 +1,11 @@
 # TJ 抽象代数增量开发记录
 
+## 2026-12-20 发布
+
+- [抽象代数课程目录](https://teng78.github.io/graph-lab/#/algebra)已在图论原站发布。源码 7a76c92，静态提交 4ec6113。沿用 main 与 gh-pages，均保留旧历史。生产包 192/192 浏览器测试通过，线上 76 个文件均与本地 SHA-256 相同。验收只使用独立浏览器档案。
+- 正式站运行三档代数测试 21 项和图论路由检查 8 项，通过。另开新标签页确认 6.1、8.3、8.4、12.1 实验均直接定位且不创建图论记录。
+- [覆盖表](./graph-lab/docs/algebra-coverage.md)按小节列出路径、实验、源码与页码。[测试记录](./graph-lab/docs/test-results.md)包含复验方法和已处理的问题。TJ 课表范围内无待补单元。图论原勘误表 1 条未核实记录保持不变。
+
 ## 基线与约束
 - main 091034a，远端 gh-pages b6a64ad。原项目 graph-lab/ 用 npm、Vite + React + TypeScript + KaTeX，base 相对路径，原开发端口 5173，本地启动器固定 5187。原首页 #/sec-2-2，图论路径与锚点保持原样。任务书的发布要求由用户后续指示更新为验收后推送并上线。
 - 在全新 Playwright Chrome context 访问首页和 #/sec-3-1#lab-3-1-tree，记录隔离测试笔记、99 的错误作答、判树下一步。截图在本地 materials/tj/before-{home,deep}.png。原键 graph-lab-progress，IndexedDB graph-lab/kv/progress 版本 1。开发模式首次挂载 visits 为 2，completed 为 false。原类型检查和 19 文件 561 个单测通过。首次探针因 PowerShell 管道编码丢失中文选择器超时，改用 UTF-8 后通过。

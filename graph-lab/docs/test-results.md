@@ -1,5 +1,15 @@
 # 测试结果汇总
 
+## 2026-12-20 双课程正式站验收
+
+[Graph Lab](https://teng78.github.io/graph-lab/)沿用原站地址与目录。构建来自[源码 7a76c92](https://github.com/teng78/graph-lab/commit/7a76c92657a28c3017c91b10e9752fbcadd1b316)，[Pages 4ec6113](https://github.com/teng78/graph-lab/commit/4ec6113a3c557272d758a76d2e3b6a9095d32ae4)在原发布历史上追加。GitHub Pages 报告构建成功，首页加载 `index-kt6UG47N.js`。正式站逐文件重新下载，76 个构建文件的 SHA-256 均与本地相同。
+
+最终调整开场、定理条件与中心化子提示后，重新运行类型检查、599 项单元测试、抽象代数覆盖检查和生产构建，均通过。在端口 4173 运行生产预览，以 `GRAPH_E2E_PORT=4173` 执行 `npm run e2e -- --workers=2`，三档共 192/192 通过。其中图论 171 项、抽象代数 21 项，视口分别为 1440×900、1280×720 和 390×844。
+
+- 正式站按子目录调整测试入口，复用两份代数浏览器用例，三档共 21/21 通过。每档覆盖 23 节实际操作、回退与重做、4 份复习页和下述两条完整学习流程。用独立 Chrome 上下文模拟不同视口，390 档同时启用触控模拟，未使用实体手机或真实学习档案。
+- 在 390×844 下另开新标签页直达 [6.1 陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1)、[8.3 矩阵校验](https://teng78.github.io/graph-lab/#/algebra/8.3#lab-8.3)、[8.4 高效译码](https://teng78.github.io/graph-lab/#/algebra/8.4#lab-8.4)与 [12.1 矩阵群](https://teng78.github.io/graph-lab/#/algebra/12.1#lab-12.1)，首屏均可操作，未写入图论进度。
+- 正式站运行 `npx vite-node scripts/live-check.ts`。图论 2.2、9.1、9.2、4.2、2024 整卷、勘误和进度表在桌面端通过，3.4 在手机宽度通过。原图论记录和教材资料均未上传。
+
 ## 2026-12-19 同站新增 TJ 抽象代数
 
 ### 内容、数学与构建

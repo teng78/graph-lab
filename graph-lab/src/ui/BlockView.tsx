@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Block, ErrataItem, SourceInfo } from '../content/types';
-import { RichText, MathBlock } from './RichText';
+import { RichText, MathBlock, ReadingParagraphs } from './RichText';
 import { FigureView } from './FigureView';
 import { CardsView, ExerciseView } from './ExerciseView';
 import { blockAnchor } from '../content/search';
@@ -64,7 +64,7 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
   switch (block.kind) {
     case 'p':
       return (
-        <p id={id}>
+        <p id={id} className="reading-paragraph">
           <RichText text={block.text} /> <SrcTag source={block.source} />
         </p>
       );
@@ -99,13 +99,11 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
             <RichText text={block.label} />
             <SrcTag source={block.source} />
           </div>
-          <div>
-            <RichText text={block.text} />
-          </div>
+          <ReadingParagraphs text={block.text} />
           {block.counterexample && (
             <div className="callout warning" style={{ margin: '10px 0 0' }}>
               <div className="title">容易混淆的反例</div>
-              <RichText text={block.counterexample} />
+              <ReadingParagraphs text={block.counterexample} />
             </div>
           )}
         </div>
@@ -119,20 +117,14 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
             <SrcTag source={block.source} />
           </div>
           <div className="sub">问题</div>
-          <div>
-            <RichText text={block.problem} />
-          </div>
+          <ReadingParagraphs text={block.problem} />
           <div className="sub">陈述</div>
-          <div>
-            <RichText text={block.statement} />
-          </div>
+          <ReadingParagraphs text={block.statement} />
           {block.figure && (
             <FigureView spec={block.figure.graph} marks={block.figure.marks} caption={block.figure.caption} height={280} />
           )}
           <div className="sub">关键思路</div>
-          <div>
-            <RichText text={block.idea} />
-          </div>
+          <ReadingParagraphs text={block.idea} />
           {block.proof && block.proof.length > 0 && (
             <details className="fold">
               <summary>分步证明</summary>
@@ -159,7 +151,7 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
           {block.necessity && (
             <div className="callout warning" style={{ margin: '10px 0 0' }}>
               <div className="title">为什么需要这个条件？</div>
-              <RichText text={block.necessity} />
+              <ReadingParagraphs text={block.necessity} />
             </div>
           )}
         </div>
@@ -172,13 +164,9 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
             <SrcTag source={block.source} />
           </div>
           <div className="sub">输入</div>
-          <div>
-            <RichText text={block.input} />
-          </div>
+          <ReadingParagraphs text={block.input} />
           <div className="sub">输出</div>
-          <div>
-            <RichText text={block.output} />
-          </div>
+          <ReadingParagraphs text={block.output} />
           <div className="sub">前提</div>
           <ul>
             {block.preconditions.map((p, i) => (
@@ -190,9 +178,7 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
           {block.invariant && (
             <>
               <div className="sub">关键不变量</div>
-              <div>
-                <RichText text={block.invariant} />
-              </div>
+              <ReadingParagraphs text={block.invariant} />
             </>
           )}
           <div className="sub">伪代码</div>
@@ -205,13 +191,11 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
             ))}
           </pre>
           <div className="sub">正确性</div>
-          <div>
-            <RichText text={block.correctness} />
-          </div>
+          <ReadingParagraphs text={block.correctness} />
           <div className="sub">复杂度与存储</div>
-          <div>
+          <p className="reading-paragraph">
             <RichText text={block.complexity} /> · <RichText text={block.storage} />
-          </div>
+          </p>
           <details className="fold">
             <summary>Python 参考实现</summary>
             <pre className="code">
@@ -229,9 +213,7 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
             <RichText text={block.label ?? '例'} />
             <SrcTag source={block.source} />
           </div>
-          <div>
-            <RichText text={block.text} />
-          </div>
+          <ReadingParagraphs text={block.text} />
           {block.graph && <FigureView spec={block.graph} marks={block.marks} height={300} />}
         </div>
       );
@@ -240,7 +222,7 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
         <div id={block.id}>
           <FigureView spec={block.graph} marks={block.marks} caption={block.caption} />
           {block.note && (
-            <div className="hint" style={{ fontSize: 13 }}>
+            <div className="hint reading-paragraph" style={{ fontSize: 13 }}>
               <RichText text={block.note} />
             </div>
           )}
@@ -293,7 +275,7 @@ export function BlockView({ block, sectionId, index }: { index: number; block: B
       return (
         <div id={id} className={`callout ${block.tone}`}>
           <div className="title">{index === 0 && <Icon name="tip" size={20}/>}<RichText text={block.title}/></div>
-          {block.text ? <RichText text={block.text} /> : null}
+          {block.text && <ReadingParagraphs text={block.text} />}
           {block.items?.length ? (
             <ul>
               {block.items.map((it, i) => (

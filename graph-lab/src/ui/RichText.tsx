@@ -12,6 +12,31 @@ export function RichText({ text, className }: { text: string; className?: string
   return <span className={className}>{renderInline(text)}</span>;
 }
 
+/** 先解析行内标记，只按正文换行分段，保留公式、引用里的原始内容。 */
+export function ReadingParagraphs({ text }: { text: string }) {
+  const lines: React.ReactNode[][] = [[]];
+  for (const node of renderInline(text)) {
+    if (typeof node !== 'string') {
+      lines[lines.length - 1].push(node);
+      continue;
+    }
+    node.split(/\r?\n/).forEach((part, i) => {
+      if (i) lines.push([]);
+      if (part.trim()) lines[lines.length - 1].push(part);
+      else if (part && !i && !node.includes('\n')) lines[lines.length - 1].push(part);
+    });
+  }
+  return <>{lines.filter(line => line.length).map((line, i) => {
+    if (line.length === 1 && React.isValidElement(line[0]) && line[0].type === 'strong') {
+      return <div className="sub" key={i}>{line}</div>;
+    }
+    if (typeof line[0] === 'string' && /^[(（]\d+[)）]/.test(line[0])) {
+      return <div className="statement-item" key={i}>{line}</div>;
+    }
+    return <p className="reading-paragraph" key={i}>{line}</p>;
+  })}</>;
+}
+
 export function Math({ tex, display = false }: { tex: string; display?: boolean }) {
   let html = '';
   try {

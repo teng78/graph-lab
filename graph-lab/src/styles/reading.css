@@ -266,6 +266,14 @@ span.math-scroll { line-height: 1.45; padding-block: 2px; }
 .meta a:hover { color: var(--deep); }
 .katex { font-size: 1.09em; }
 .prose h3, .prose h4 { line-height: 1.55; }
+
+/* 只让正文和题干首行空两字。标题、题号、步骤、表格各自对齐。 */
+.reading-paragraph, .lab .q, .exercise > div.prompt, .wrong-prompt { text-indent: 2em; }
+.box > p.reading-paragraph, .callout > p.reading-paragraph { margin: 0; }
+:is(.box, .callout) > .reading-paragraph + .reading-paragraph { margin-top: .55em; }
+/* 行内公式和来源不能再次继承缩进，避免公式内出现额外空白。 */
+.math-scroll, .katex, .katex-display, code, .src-tag { text-indent: 0; }
+
 .prose .lab { margin: 23px 0; padding: clamp(12px, 1.3vw, 23px); }
 .canvas-wrap > svg { background: radial-gradient(var(--rule-2) .8px, transparent 1px) 0 0 / 18px 18px; }
 .canvas-wrap [role=button]:focus-visible { outline: none; }

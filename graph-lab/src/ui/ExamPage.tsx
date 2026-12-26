@@ -23,7 +23,7 @@ import {
 } from '../core/exam';
 import { useProgress } from '../store/progress';
 import { FigureView } from './FigureView';
-import { RichText } from './RichText';
+import { ReadingParagraphs, RichText } from './RichText';
 
 const KIND_LABEL: Record<Exercise['kind'], string> = {
   understand: '理解',
@@ -148,7 +148,7 @@ function QuestionCard({ q, phase, answer, grade, selfScore, onToggleChoice, onTe
           )}
           <div className="callout intuition">
             <div className="title">参考解答</div>
-            <RichText text={ex.solution} />
+            <ReadingParagraphs text={ex.solution} />
           </div>
         </div>
       )}
@@ -157,7 +157,7 @@ function QuestionCard({ q, phase, answer, grade, selfScore, onToggleChoice, onTe
         <div className="exam-answer no-print">
           <div className="callout intuition">
             <div className="title">参考解答</div>
-            <RichText text={ex.solution} />
+            <ReadingParagraphs text={ex.solution} />
           </div>
           {ex.selfCheck && ex.selfCheck.length > 0 ? (
             <div className="exam-selfcheck">

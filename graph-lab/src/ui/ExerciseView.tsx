@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Card, Exercise } from '../content/types';
-import { RichText } from './RichText';
+import { ReadingParagraphs, RichText } from './RichText';
 import { FigureView } from './FigureView';
 import { useProgress } from '../store/progress';
 import { gradeObjective } from '../core/exam';
@@ -156,7 +156,7 @@ export function ExerciseView({ ex, sectionId }: { ex: Exercise; sectionId: strin
         <div className="callout tip">
           <div className="title">提示</div>
           {ex.hints.slice(0, hintLevel).map((h, i) => (
-            <div key={i} style={{ marginBottom: 4 }}>
+            <div className="reading-paragraph" key={i} style={{ marginBottom: 4 }}>
               <strong>提示 {i + 1}：</strong>
               <RichText text={h} />
             </div>
@@ -173,7 +173,7 @@ export function ExerciseView({ ex, sectionId }: { ex: Exercise; sectionId: strin
       {showSolution && (
         <div className="callout intuition">
           <div className="title">参考解答</div>
-          <RichText text={ex.solution} />
+          <ReadingParagraphs text={ex.solution} />
           {ex.selfCheck && ex.selfCheck.length > 0 && (
             <div style={{ marginTop: 8 }}>
               <div className="title" style={{ fontSize: 12.5 }}>

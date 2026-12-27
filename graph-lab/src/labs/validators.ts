@@ -3,6 +3,7 @@
 import { components, type Graph } from '../core/graph';
 import { bruteForceBridges, bruteForceCutVertices, runDfs } from '../core/algorithms/dfs';
 import { runBfs } from '../core/algorithms/bfs';
+import { checkProperty } from './setProps';
 
 export interface ValidationResult {
   ok: boolean;
@@ -97,56 +98,52 @@ const REGISTRY: Record<string, Validator> = {
   /** 输入一个顶点标签序列（用空格或逗号分隔），验证它确实是一条路/圈/迹 */
   'walk-valid': (g, input, params) => {
     const seq = parseLabelSet(input);
-    const lab = labelOf(g);
     if (seq.length === 0) return { ok: false, reason: '请输入顶点序列。' };
     const idOf = new Map(g.vertices.map((v) => [v.label, v.id] as const));
     for (const s of seq) if (!idOf.has(s)) return { ok: false, reason: `图中没有顶点 ${s}。` };
     const mode = (params?.mode as string) ?? 'path';
-    const requireClosed = mode === 'cycle';
-    const edgeUse = new Map<string, number>();
+    if (params?.start && params.start !== seq[0]) {
+      return { ok: false, reason: `本题要求从 ${params.start} 出发。` };
+    }
+    const requireClosed = mode === 'cycle' || params?.closed === true;
+    const requireTrail = mode === 'trail' || mode === 'euler' || mode === 'cycle';
+    const used = new Set<string>();
     for (let i = 0; i + 1 < seq.length; i++) {
       const a = idOf.get(seq[i])!;
       const b = idOf.get(seq[i + 1])!;
-      const e = g.edges.find((x) => (x.u === a && x.v === b) || (x.u === b && x.v === a));
-      if (!e) return { ok: false, reason: `${seq[i]} 与 ${seq[i + 1]} 之间没有边。` };
-      edgeUse.set(e.id, (edgeUse.get(e.id) ?? 0) + 1);
-    }
-    if (mode === 'trail') {
-      const rep = [...edgeUse.entries()].filter(([, c]) => c > 1);
-      if (rep.length) return { ok: false, reason: `迹不能重复用边：${rep.length} 条边被重复使用。` };
+      // 给定顶点序列时，同一对端点上的重边可互换。每走一步只消耗一个边 ID。
+      const candidates = g.edges.filter((e) =>
+        (e.u === a && e.v === b) || (!g.directed && e.u === b && e.v === a));
+      if (!candidates.length) return { ok: false, reason: `第 ${i + 1} 步无法从 ${seq[i]} 走到 ${seq[i + 1]}。` };
+      const next = candidates.find((e) => !requireTrail || !used.has(e.id));
+      if (!next) return { ok: false, reason: `第 ${i + 1} 步重复用边，${seq[i]} 到 ${seq[i + 1]} 已没有未走过的边。` };
+      used.add(next.id);
     }
     if (mode === 'path') {
       if (new Set(seq).size !== seq.length) return { ok: false, reason: '路不能重复经过顶点。' };
     }
-    if (requireClosed && seq[0] !== seq[seq.length - 1]) {
-      return { ok: false, reason: '圈必须回到起点。' };
+    if (requireClosed && (seq.length < 2 || seq[0] !== seq[seq.length - 1])) {
+      return { ok: false, reason: '至少走一条边并回到起点，才算闭合。' };
     }
-    if (mode === 'euler') {
-      if (edgeUse.size !== g.edges.length) {
-        return { ok: false, reason: `欧拉路线必须恰好用遍全部 ${g.edges.length} 条边，现在只用了 ${edgeUse.size} 条。` };
-      }
+    if (mode === 'cycle' && new Set(seq.slice(0, -1)).size !== seq.length - 1) {
+      return { ok: false, reason: '圈除首尾重合外，不能重复经过顶点。' };
+    }
+    if (mode === 'euler' && used.size !== g.edges.length) {
+      return { ok: false, reason: `欧拉迹必须恰好用遍全部 ${g.edges.length} 条边，现在只用了 ${used.size} 条。` };
     }
     return { ok: true, reason: `合法：共 ${seq.length - 1} 步。` };
   },
 
   /** 判定一组顶点标签是否构成二分图的一侧（验证性质，不比对固定答案） */
-  'bipartite-side': (g, input) => {
+  'bipartite-side': (g, input, params) => {
     const side = parseLabelSet(input);
     const idOf = new Map(g.vertices.map((v) => [v.label, v.id] as const));
     for (const s of side) if (!idOf.has(s)) return { ok: false, reason: `图中没有顶点 ${s}。` };
-    const sideIds = new Set(side.map((s) => idOf.get(s)!));
-    for (const e of g.edges) {
-      const inU = sideIds.has(e.u);
-      const inV = sideIds.has(e.v);
-      if (inU === inV) {
-        const lab = labelOf(g);
-        return { ok: false, reason: `边 ${lab.get(e.u)}–${lab.get(e.v)} 的两个端点在同一侧，不是二分图划分。` };
-      }
+    const { ok, reason } = checkProperty(g, 'bipartite-side', side.map(s => idOf.get(s)!), []);
+    if (ok && typeof params?.include === 'string' && !side.includes(params.include)) {
+      return { ok: false, reason: `划分合法，但本题要求写出含 ${params.include} 的那一侧。` };
     }
-    if (sideIds.size === 0 || sideIds.size === g.vertices.length) {
-      return { ok: false, reason: '划分必须把顶点分成两个非空部分。' };
-    }
-    return { ok: true, reason: '合法：每条边都横跨两侧。' };
+    return { ok, reason };
   },
 
   /** 输入一个整数，判定是否等于从指定起点出发的 BFS 距离 */

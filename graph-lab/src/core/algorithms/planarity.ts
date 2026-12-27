@@ -17,7 +17,7 @@ export interface FaceInfo {
 export interface FacesResult {
   faces: FaceInfo[];
   faceCount: number;
-  /** 外部面下标（按带符号面积最小者选取；退化时取边数最多的面） */
+  /** 外部面下标（按带符号面积最大者选取。退化时取边数最多的面） */
   outerFaceIndex: number;
   /** 桥：两条半边落在同一个面里的边 */
   bridges: EdgeId[];
@@ -595,14 +595,16 @@ export function facesFromRotation(g: Graph, rotation: Rotation): FacesResult {
   };
   const areas = faces.map(areaOf);
   let outerFaceIndex = 0;
-  let minArea = Infinity;
+  // rotationFromPositions 按 atan2 升序排列，遍历时沿入边的下一条边离开。
+  // 以同一套坐标做鞋带求和时，内面的绕向为负，外面为正。桥的两次贡献抵消。
+  let maxArea = -Infinity;
   for (let i = 0; i < faces.length; i++) {
-    if (areas[i] < minArea) {
-      minArea = areas[i];
+    if (areas[i] > maxArea) {
+      maxArea = areas[i];
       outerFaceIndex = i;
     }
   }
-  if (faces.length > 0 && minArea > -1e-9) {
+  if (faces.length > 0 && maxArea < 1e-9) {
     // 退化（面积全为 0，例如一棵树）：取边数最多的面
     let best = -1;
     outerFaceIndex = 0;
@@ -617,7 +619,7 @@ export function facesFromRotation(g: Graph, rotation: Rotation): FacesResult {
   const note =
     '面由半边遍历得到：每条半边恰好属于一个面，所以每条边在面遍历中恰出现 2 次。' +
     '桥的两条半边落在同一个面里（该边在同一个面中出现两次），因此「每条边属于两个面」应理解为「每条边的两条半边各属于一个面」。' +
-    '外部面按带符号面积最小（负值）选取；非连通图或退化画法下这只是启发式。';
+    '按坐标的极角顺序遍历时，带符号面积最大的一圈标为外部面。对非连通图、退化画法或自定义旋转顺序，这个标记只供参考。';
 
   return {
     faces,

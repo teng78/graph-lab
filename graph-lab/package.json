@@ -11,9 +11,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:algebra": "vite-node scripts/algebra-report.ts",
+    "report:study": "vite-node scripts/study-report.ts",
+    "scan:study": "vite-node scripts/study-scan.ts",
+    "record:python": "vite-node scripts/python-traces.ts",
+    "check:python": "vite-node scripts/python-traces.ts --check",
     "e2e": "playwright test"
   },
   "dependencies": {
+    "d3-drag": "^3.0.0",
+    "d3-selection": "^3.0.0",
     "idb": "^8.0.0",
     "katex": "^0.16.11",
     "react": "^18.3.1",
@@ -22,6 +28,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.48.2",
+    "@types/d3-drag": "^3.0.7",
+    "@types/d3-selection": "^3.0.14",
     "@types/katex": "^0.16.7",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.12",

@@ -1,9 +1,15 @@
 // 知识关系图：用 SVG 画全站小节的前置与后续关系。
 // 节点、边、章标题全部来自 src/content 的真实数据；没有关系数据的小节如实标灰并说明，不臆造连线。
 import React from 'react';
-import { chapters, sections, sectionById } from '../content';
+import { chapters, sectionById } from '../content';
+import { studySections as sections, studyRoutes, petersenRoute } from '../content/study';
+import { questionById } from '../content/thinking';
+import { MiniPlayer } from './visuals/VisualLesson';
+import { questionCases } from './visuals/bindings';
+import { Icon } from './Icon';
+import { sectionIdFor } from '../content/guides';
 import { useProgress } from '../store/progress';
-import { Link, navigate } from './Router';
+import { Link, navigate, QuestionLink, useRoute } from './Router';
 import '../styles/tools.css';
 
 const NODE_W = 208;
@@ -197,6 +203,45 @@ function truncate(text: string, maxUnits: number): string {
 }
 
 export function KnowledgeMap() {
+  const {anchor}=useRoute();
+  const k=Number(anchor?.match(/^petersen-(\d+)$/)?.[1]);
+  if(petersenRoute[k-1])return <PetersenLesson chapter={k}/>;
+  return <MapBrowser/>;
+}
+
+function PetersenLesson({chapter}:{chapter:number}){
+  const item=petersenRoute[chapter-1];
+  const q=questionById.get(item.q)!;
+  const sid=sectionIdFor(q.section);
+  const [number,initial]=questionCases[q.id];
+  return <article className="petersen-study" id={'petersen-'+chapter}>
+    <header>
+      <Link to="map"><Icon name="back" size={16}/>知识关系图</Link>
+      <span>教材图 1.6(a) · 第 {chapter} 章 / 10</span>
+    </header>
+    <h1>一张彼得森图，串起十章</h1>
+    <nav className="pet-chapters" aria-label="切换串讲章节">
+      {petersenRoute.map((x,i)=><a key={x.q} href={'#/map#petersen-'+(i+1)}
+        aria-current={chapter===i+1?'step':undefined}><span>{i+1}</span>{x.tab}</a>)}
+    </nav>
+    <h2>{item.ask}</h2>
+    <p>{item.bridge}</p>
+    <MiniPlayer key={q.id} number={number} initial={initial} single/>
+    <nav className="pet-reading" aria-label="本章对应的讲义与题目">
+      <QuestionLink id={q.id} section={q.section}><Icon name="thinking" size={16}/>思考题 {q.id} 详解</QuestionLink>
+      <Link to={sid+'#lesson'}>{q.section} {sectionById.get(sid)?.title}</Link>
+      <Link to={sid+'#memory'}>第 {chapter} 章概念速记</Link>
+    </nav>
+    <footer>
+      {chapter>1?<Link to={'map#petersen-'+(chapter-1)}><Icon name="back" size={16}/>上一问 · {petersenRoute[chapter-2].tab}</Link>
+        :<Link to="sec-1-3#def-isomorphism">换画法还是同一张图吗</Link>}
+      {chapter<10?<Link to={'map#petersen-'+(chapter+1)}>下一问 · {petersenRoute[chapter].tab}<Icon name="arrow" size={16}/></Link>
+        :<Link to="map">更多串讲路线<Icon name="arrow" size={16}/></Link>}
+    </footer>
+  </article>;
+}
+
+function MapBrowser() {
   const progress = useProgress((s) => s.sections);
   const lastSection = useProgress((s) => s.lastSection);
 
@@ -289,6 +334,22 @@ export function KnowledgeMap() {
         </div>
       </header>
 
+      <Link className="pet-start" to="map#petersen-1">
+        <Icon name="play" size={20}/><span><strong>一张彼得森图，串起十章</strong>从数路口出发，试着配对、投递、定向和染色。</span><Icon name="arrow" size={18}/>
+      </Link>
+      <details className="study-routes" open>
+        <summary>按问题串讲</summary>
+        {studyRoutes.map(route => <section key={route.title}>
+          <h3>{route.title}</h3>
+          <div>{route.text}</div>
+          <nav aria-label={route.title}>{route.sections.map((n, i) => (
+            <React.Fragment key={n}>
+              {i > 0 && <span aria-hidden="true">→</span>}
+              <Link to={sectionIdFor(n) + '#visual'}>{n} {sectionById.get(sectionIdFor(n))?.title}</Link>
+            </React.Fragment>
+          ))}</nav>
+        </section>)}
+      </details>
       <div className="kmap-toolbar no-print">
         <div className="kmap-seg" role="group" aria-label="视图模式">
           <button aria-pressed={mode === 'all'} onClick={() => setMode('all')}>

@@ -151,6 +151,51 @@ function names(g: Graph): Names {
 const row = (key: string, value: string): SummaryRow => ({ key, value });
 const first = (g: Graph) => g.vertices[0]?.id as VertexId;
 
+// 教材要求二分划分的两侧都非空，闭迹具有正长度。通用算法允许空色类
+// 和零长度的闭合走法，仅在实验展示中区分这些边界，不改变其他调用者。
+function textbookBipartite(g: Graph): AlgorithmRun<BipartiteResult> {
+  if (g.edges.length) return runBipartite(g);
+  const bipartite = g.vertices.length >= 2;
+  const colors: BipartiteResult['colors'] = {};
+  const vertexLabels: Record<VertexId, string> = {};
+  g.vertices.forEach((v, i) => {
+    colors[v.id] = i === 0 ? 0 : 1;
+    vertexLabels[v.id] = '色' + colors[v.id];
+  });
+  const reason = bipartite
+    ? '所有顶点都孤立。把首点单独分到一侧，其余点放到另一侧，两侧非空且都没有内部边。'
+    : '虽然没有奇圈，但顶点不足两个，无法按教材第 35 页分成两个非空部分。';
+  return {
+    result: { bipartite, colors, reason },
+    steps: [{ kind: 'done', title: '检查两侧是否非空', why: reason, vertexLabels, codeLine: 1 }],
+    pseudocode: ['若无边，则当且仅当顶点数至少为 2 时能分成两个非空部分'],
+    preconditions: ['按教材要求，划分的两侧均非空。'],
+  };
+}
+
+function textbookEuler(g: Graph): AlgorithmRun<EulerResult> {
+  if (g.directed || g.edges.length) {
+    const run = runEuler(g);
+    return {
+      ...run,
+      preconditions: run.preconditions.filter(p => !p.startsWith('m = 0')),
+      steps: run.steps.map(step => step.kind === 'init'
+        ? { ...step, why: '先数奇度点，再检查所有有边的部分是否连通。两个条件都决定能否一笔画完。' }
+        : step),
+    };
+  }
+  const vertexSequence = g.vertices.slice(0, 1).map(v => v.id);
+  const reason = vertexSequence.length
+    ? '任选一个顶点就是零长度的迹。按教材第 31 页，闭迹必须有正长度，所以没有欧拉回路。'
+    : '没有顶点可以作为起点，无法构造迹。';
+  return {
+    result: { type: vertexSequence.length ? 'trail' : 'none', vertexSequence, sequence: [], oddVertices: [], reason },
+    steps: [{ kind: 'trivial', title: '没有边', why: reason, codeLine: 1 }],
+    pseudocode: ['若无边且有顶点，则取任一顶点作为零长度的迹'],
+    preconditions: ['按教材要求，闭迹至少经过一条边。'],
+  };
+}
+
 export const ALGORITHMS: Record<string, AlgoEntry> = {
   dfs: {
     name: 'dfs',
@@ -223,7 +268,7 @@ export const ALGORITHMS: Record<string, AlgoEntry> = {
   bipartite: {
     name: 'bipartite',
     label: '二分图判定',
-    run: (g) => runBipartite(g) as AnyRun,
+    run: textbookBipartite,
     summarize: (g, r) => {
       const x = r as BipartiteResult;
       const side0 = g.vertices.filter((v) => x.colors[v.id] === 0).map((v) => v.id);
@@ -231,8 +276,8 @@ export const ALGORITHMS: Record<string, AlgoEntry> = {
       const n = names(g);
       return [
         row('二分图', x.bipartite ? '是' : '否'),
-        row('一侧', n.list(side0).replace(/ → /g, '、')),
-        row('另一侧', n.list(side1).replace(/ → /g, '、')),
+        row(x.bipartite ? '一侧' : '尝试染色 0', n.list(side0).replace(/ → /g, '、')),
+        row(x.bipartite ? '另一侧' : '尝试染色 1', n.list(side1).replace(/ → /g, '、')),
         row('说明', x.reason),
       ];
     },
@@ -241,7 +286,7 @@ export const ALGORITHMS: Record<string, AlgoEntry> = {
   euler: {
     name: 'euler',
     label: '欧拉图判定与欧拉路线',
-    run: (g) => runEuler(g) as AnyRun,
+    run: textbookEuler,
     summarize: (g, r) => {
       const x = r as EulerResult;
       const n = names(g);
@@ -302,7 +347,7 @@ export const ALGORITHMS: Record<string, AlgoEntry> = {
 
   blocks: {
     name: 'blocks',
-    label: '块（边双连通分量）',
+    label: '块（极大无割点连通子图）',
     run: (g) => runBlocks(g) as AnyRun,
     summarize: (g, r) => {
       const x = r as BlocksResult;

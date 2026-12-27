@@ -1,0 +1,310 @@
+import { expect, test } from '@playwright/test';
+
+test.use({ reducedMotion:'reduce' });
+
+test('章前主要内容、速记遮答、小节和跨章入口能连续使用', async ({page})=>{
+  await page.goto('/#/sec-7-1#overview');
+  const intro=page.locator('#overview');
+  await expect(intro).toContainText('本章主要内容');
+  await expect(intro.locator('nav a')).toHaveCount(5);
+  await intro.getByRole('link',{name:'概念速记'}).click();
+  const memory=page.locator('#memory');
+  await expect(memory).toHaveAttribute('open','');
+  await expect(memory.locator('tbody tr')).toHaveCount(8);
+  await memory.getByRole('button',{name:'遮住答案'}).click();
+  const row=memory.locator('tbody tr').first();
+  await expect(row.locator('td.covered')).toHaveCount(2);
+  await row.getByRole('button',{name:'揭晓'}).click();
+  await expect(row.locator('td.covered')).toHaveCount(0);
+  await expect(memory.locator('tbody tr').nth(1).locator('td.covered')).toHaveCount(2);
+  await memory.getByRole('button',{name:'显示全部'}).click();
+  await expect(memory.locator('td.covered')).toHaveCount(0);
+  await intro.locator('nav a').last().click();
+  await expect(page).toHaveURL(/sec-7-5#lesson$/);
+  await expect(page.locator('#lesson')).toBeInViewport();
+  await page.locator('#lesson .meta').getByRole('link',{name:'动手看'}).click();
+  const player=page.locator('#visual .mini-player');
+  await player.locator('.mini-code button').nth(2).click();
+  await expect(player).toContainText('撤回旧订单');
+  await player.locator('.mini-controls .primary').click();
+  await expect(player).toContainText('流值升到 2');
+  await page.locator('#visual').getByRole('link',{name:'跨章想一想'}).click();
+  await expect(page.locator('#transfer')).toBeInViewport();
+  await page.locator('#transfer a').first().click();
+  await expect(page).not.toHaveURL(/sec-7-5/);
+  await expect(page.locator('#visual')).toBeInViewport();
+});
+
+test('原位读题、换题、按 Esc 和浏览器后退保留展开状态和阅读位置',async ({page})=>{
+  await page.goto('/#/sec-2-2#thinking');
+  const row=page.locator('[id="item-2.30"]');
+  await row.locator('summary').click();
+  await expect(row.locator('.q-prompt')).toBeVisible();
+  const a=row.locator('.read-answer');
+  await expect(a).toHaveAttribute('href','#/sec-2-2#q-2.30');
+  await a.evaluate(x=>x.scrollIntoView({block:'center'}));
+  await expect(a).toBeInViewport();
+  const y=await page.evaluate(()=>scrollY);
+  await a.click();
+  const dialog=page.locator('.answer-dialog[open]');
+  await expect(dialog.locator('.answer-bar')).toContainText('思考题 2.30');
+  await expect(dialog.locator('.answer-steps li').nth(2)).toBeVisible();
+  await dialog.locator('.inline-demo summary').click();
+  await expect(dialog.locator('.mini-player')).toBeVisible();
+  await dialog.getByRole('link',{name:'下一题 2.31'}).click();
+  await expect(dialog.locator('.answer-bar')).toContainText('思考题 2.31');
+  await expect(dialog.locator('.inline-demo')).not.toHaveAttribute('open','');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/sec-2-2#thinking$/);
+  await expect(row.locator('details')).toHaveAttribute('open','');
+  await expect.poll(async()=>Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(5);
+  await expect(a).toBeFocused();
+  await a.click();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await expect(a).toBeInViewport();
+});
+
+test('题库按章筛选，勘误题号、直接链接与返回原题',async({page})=>{
+  await page.goto('/#/thinking');
+  await expect(page.locator('.read-answer')).toHaveCount(373);
+  await page.locator('.bank-filter a').last().click();
+  await expect(page.locator('.read-answer')).toHaveCount(39);
+  const search=page.getByRole('searchbox',{name:'筛选思考题'});
+  await search.fill('思考题10．32');
+  await expect(page.locator('.read-answer')).toHaveCount(1);
+  await page.locator('.read-answer').click();
+  const dialog=page.locator('dialog[open]');
+  await expect(dialog.locator('.correction')).toContainText('互换');
+  await expect(dialog.locator('h2')).toContainText('对偶图');
+  await dialog.getByRole('link',{name:'下一题 10.33'}).click();
+  await expect(dialog.locator('.answer-prompt')).toContainText('二分图');
+  await dialog.getByRole('button',{name:'返回原处'}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(search).toHaveValue('思考题10．32');
+  await expect(page).toHaveURL(/thinking#chapter-10$/);
+  await page.goto('/#/sec-7-3#q-7.15');
+  await expect(dialog.locator('.correction')).toContainText('有向圈');
+  await page.reload();
+  await expect(dialog.locator('.answer-bar')).toContainText('7.15');
+  await dialog.getByRole('button',{name:'关闭详解'}).click();
+  await expect(page).toHaveURL(/sec-7-3$/);
+});
+
+test('站内搜索打开题解，底下的练习和小图步骤不丢失',async({page})=>{
+  await page.goto('/#/sec-2-2#visual');
+  const player=page.locator('#visual .mini-player');
+  await player.locator('.mini-controls .primary').click();
+  const watch=await player.locator('.mini-watch').innerText();
+  const exercise=page.locator('.exercise').first();
+  await exercise.locator('button.opt').first().click();
+  await page.keyboard.press('/');
+  const search=page.getByRole('searchbox',{name:'搜索讲义'});
+  await search.fill('Q7.15');
+  await expect(page.locator('.search-hit').first()).toContainText('思考题 7.15');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.answer-dialog[open]')).toContainText('有向圈');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.answer-dialog')).toHaveCount(0);
+  await expect(exercise.locator('button.opt.sel')).toHaveCount(1);
+  await expect(player.locator('.mini-watch')).toHaveText(watch);
+  await expect(page).toHaveURL(/sec-2-2#visual$/);
+});
+
+test('附录提示、证明和分步解析能按同一个题号往返',async({page})=>{
+  await page.goto('/#/sec-2-2#q-2.30');
+  const dialog=page.locator('.answer-dialog[open]');
+  await dialog.getByRole('link',{name:'附录 A · 本题提示'}).click();
+  const hint=page.locator('[id="hint-2.30"]');
+  await expect(hint).toBeInViewport();
+  await hint.locator('a[href$="#q-2.30"]').click();
+  await expect(dialog.locator('.answer-bar')).toContainText('2.30');
+  await dialog.getByRole('link',{name:'附录 B · 本题证明'}).click();
+  const proof=page.locator('h4').filter({hasText:'思考题 2.30 证明'});
+  await expect(proof).toBeInViewport();
+  await proof.locator('a[href$="#q-2.30"]').click();
+  await expect(dialog.locator('.answer-bar')).toContainText('2.30');
+  await dialog.getByRole('link',{name:'第 2 章概念速记'}).click();
+  await expect(page.locator('#memory[open]')).toBeInViewport();
+});
+
+test('拖动及键盘移动改变交叉数，切换题图和重置可逆', async({page})=>{
+  await page.goto('/#/sec-10-1#visual');
+  const player=page.locator('#visual .mini-player');
+  const g=player.locator('.mini-figure');
+  const dot=g.locator('[aria-label="顶点 4"]');
+  await expect(player.locator('.mini-watch')).toContainText('交叉 1 对');
+  await dot.focus();
+  await dot.press('ArrowUp');
+  await expect(dot).toHaveAttribute('transform','translate(62,155)');
+  await player.locator('.mini-choices .icon-btn').click();
+  await expect(dot).toHaveAttribute('transform','translate(62,161)');
+  await g.evaluate(x=>x.scrollIntoView({block:'center'}));
+  const box=(await g.boundingBox())!;
+  const pos=(x:number,y:number)=>[box.x+x*box.width/336,box.y+y*box.height/200] as const;
+  await page.mouse.move(...pos(62,161));
+  await page.mouse.down();
+  await page.mouse.move(...pos(196,77),{steps:14});
+  await page.mouse.up();
+  await expect(player.locator('.mini-watch')).toContainText('交叉 0 对');
+  await player.locator('.mini-choices button').nth(2).click();
+  await player.locator('.mini-code button').last().click();
+  await expect(player.locator('.mini-narration')).toContainText('不可平面');
+  await expect(g.locator('.mini-node')).toHaveCount(6);
+});
+
+test('定义旁直接选点、选边检查，进入 7.2 只列关联题',async ({page})=>{
+  await page.goto('/#/sec-8-2#def-vertex-cover');
+  const box=page.locator('#def-vertex-cover .inline-demo');
+  await box.locator('summary').click();
+  const player=box.locator('.mini-player');
+  await player.locator('.mini-code button').nth(1).click();
+  await expect(player.locator('.mini-narration strong')).toHaveText('点覆盖 · 满足');
+  const point=player.locator('.mini-node').nth(2);
+  await point.click();
+  await expect(player.locator('.mini-narration strong')).toHaveText('点覆盖 · 未满足');
+  await point.press('Enter');
+  await expect(player.locator('.mini-narration strong')).toHaveText('点覆盖 · 满足');
+  await page.goto('/#/sec-8-1#visual');
+  const p=page.locator('#visual .mini-player');
+  await p.locator('.pick-edge').first().click();
+  await expect(p.locator('.mini-narration strong')).toHaveText('边独立 · 未满足');
+  await page.goto('/#/sec-7-2#thinking');
+  const qs=page.locator('#thinking');
+  await expect(qs).toContainText('相关思考题');
+  await expect(qs.locator('.read-answer')).toHaveCount(2);
+  await expect(qs.locator('.read-answer').last()).toHaveAttribute('href','#/sec-7-4#q-7.19');
+});
+
+test('滑块的方向键只调数字，距离临界值和流量重新分配实时更新',async({page})=>{
+  await page.goto('/#/sec-6-1#visual');
+  const player=page.locator('#visual .mini-player');
+  await player.locator('.mini-choices button').nth(1).click();
+  const slider=player.getByRole('slider');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('4');
+  await expect(player.locator('.mini-watch')).toContainText('并列');
+  await slider.press('ArrowRight');
+  await expect(player.locator('.mini-watch')).toHaveText('A → B → C');
+  await player.getByRole('button',{name:'恢复本图与步骤'}).click();
+  await expect(slider).toHaveValue('3');
+  await page.goto('/#/sec-7-5#q-7.23');
+  const d=page.locator('dialog[open]');
+  await d.locator('.inline-demo summary').click();
+  const part=d.getByRole('slider');
+  await part.press('ArrowLeft');
+  await expect(d.locator('.mini-watch')).toContainText('上路 0.4，下路 0.6，合计 1');
+  await d.getByRole('button',{name:'每次过桥'}).click();
+  await part.press('ArrowRight');
+  await expect(part).toHaveValue('4');
+  await d.locator('.mini-code button').last().click();
+  await expect(d.locator('.mini-narration')).toContainText('8 轮送到最大值 8');
+  await d.getByRole('button',{name:'两路直达'}).click();
+  await expect(part).toHaveValue('4');
+  await d.locator('.mini-code button').last().click();
+  await expect(d.locator('.mini-narration')).toContainText('2 轮送到最大值 8');
+});
+
+test('从思考题进入真实代码，按变量跟到撤回旧流量，再搜索函数名',async({page})=>{
+  await page.goto('/#/sec-7-5#q-7.29');
+  await page.locator('dialog[open]').getByRole('link',{name:'Python 逐行跟读 · 算法 7.4'}).click();
+  const fold=page.locator('#python-7-4-ff');
+  await expect(fold).toHaveAttribute('open','');
+  const current=fold.locator('button[aria-current="step"]');
+  await expect(current).toBeVisible();
+  await current.focus();
+  await current.press('End');
+  await page.keyboard.press('Enter');
+  await expect(fold.locator('button.py-code-line').last()).toHaveAttribute('aria-current','step');
+  await fold.getByRole('button',{name:'代码回到第一步'}).click();
+  await expect(fold.getByRole('combobox')).toHaveValue('r2');
+  for(const expected of ['1','0','1']){
+    await fold.getByRole('button',{name:'下次变化'}).click();
+    await expect(fold.locator('.py-value span code').first()).toHaveText(expected);
+  }
+  await fold.getByRole('button',{name:'看结果'}).click();
+  await expect(fold.locator('.py-answer pre')).toContainText("('A', '1'): 0");
+  await expect(fold.locator('.py-answer')).toBeInViewport();
+  await fold.getByRole('button',{name:'重新跟读'}).click();
+  await expect(fold.getByRole('slider')).toHaveValue('1');
+  await page.goto('/#/sec-1-1');
+  await expect(page.locator('#overview')).toBeVisible();
+  await page.keyboard.press('/');
+  await page.getByRole('searchbox',{name:'搜索讲义'}).fill('ford_fulkerson');
+  await expect(page.locator('.search-hit').first()).toContainText('Python 逐行跟读');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/sec-7-5#python-7-4-ff$/);
+  await expect(fold.locator('.py-intro')).toBeInViewport();
+});
+
+test('同节不同算法按教材编号切换，返回后保留代码位置',async({page})=>{
+  await page.goto('/#/sec-9-1#q-9.14');
+  await page.locator('dialog[open]').getByRole('link',{name:'Python 逐行跟读 · 算法 9.4'}).click();
+  const original=page.locator('#python-9-1-mg');
+  await expect(original.locator('.py-intro')).toBeInViewport();
+  await original.getByRole('button',{name:'代码下一步'}).click();
+  await original.locator('.py-others summary').click();
+  await expect(original.locator('.py-others a')).toHaveCount(3);
+  await original.locator('.py-others a').filter({hasText:'EulerPartition'}).click();
+  await expect(page.locator('#python-9-1-euler .py-intro')).toBeInViewport();
+  await page.goBack();
+  await expect(original.locator('.py-intro')).toBeInViewport();
+  await expect(original.getByRole('slider')).toHaveValue('2');
+});
+
+test('彼得森图串讲从章首进入，投递回路、单行、题解和十章互通',async({page})=>{
+  await page.goto('/#/sec-6-1#overview');
+  await page.locator('#overview .pet-intro').click();
+  const lesson=page.locator('.petersen-study');
+  const slider=lesson.getByRole('slider');
+  await expect(lesson).toContainText('最少走几段');
+  await slider.press('End');
+  await expect(lesson.locator('.mini-watch')).toContainText('重复 5 段');
+  await lesson.locator('.pet-reading .question-link').click();
+  await expect(page.locator('dialog[open] .answer-bar')).toContainText('6.14');
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/map#petersen-6$/);
+  await expect(slider).toHaveValue('20');
+  await lesson.getByRole('link',{name:'下一问 · 单行道'}).click();
+  await expect(slider).toHaveValue('1');
+  await slider.press('Home');
+  await expect(lesson).toContainText('只有一个换乘方向');
+  await slider.press('ArrowRight');
+  await expect(lesson).toContainText('任意两点都能来回');
+  const tabs=lesson.locator('.pet-chapters a');
+  for(let k=0;k<10;k++){
+    await tabs.nth(k).click();
+    await expect(tabs.nth(k)).toHaveAttribute('aria-current','step');
+    await expect(lesson.locator('.pet-reading .question-link')).toContainText('思考题 '+(k+1)+'.');
+    await expect(lesson.locator('.mini-figure .mini-node')).toHaveCount(10);
+    await expect(lesson.locator('.mini-narration strong')).not.toBeEmpty();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  }
+  await lesson.locator('.mini-code button').last().click();
+  await expect(lesson.locator('.mini-figure .mini-node')).toHaveCount(5);
+  await lesson.getByRole('link',{name:'更多串讲路线'}).click();
+  await expect(page.locator('.study-routes section')).toHaveCount(6);
+  await page.locator('.pet-start').click();
+  await expect(lesson).toContainText('三岔路口');
+});
+
+test.describe('触控模式',()=>{
+  test.use({hasTouch:true});
+  test('手指点水平边和顶点都能切换，键盘可撤回',async({page})=>{
+    await page.goto('/#/sec-8-1#visual');
+    const player=page.locator('#visual .mini-player');
+    const edge=player.getByRole('button',{name:'边 1–2',exact:true});
+    await edge.tap();
+    await expect(edge).toHaveAttribute('aria-pressed','true');
+    await expect(player.locator('.mini-watch')).toContainText('请看 边 1–2');
+    await edge.press('Space');
+    await expect(edge).toHaveAttribute('aria-pressed','false');
+    await page.goto('/#/sec-8-2#visual');
+    const node=player.locator('.mini-node').nth(2);
+    await node.tap();
+    await expect(node).toHaveAttribute('aria-pressed','true');
+    await expect(player.locator('.mini-watch')).toContainText('边 2–3');
+  });
+});

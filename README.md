@@ -6,14 +6,20 @@
 
 | 课程 | 从一个实验开始 | 复习资料 |
 | --- | --- | --- |
-| 图论与算法 | [删点、删边，比较连通分支数](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess) | [30 节正文](graph-lab/docs/coverage-report.md) · Python 实现 · 2 套往年卷精讲 |
+| 图论与算法 | [删点、删边，比较连通分支数](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess) | [30 节导读与速记](graph-lab/docs/study-report.md) · [373 道思考题详解](https://teng78.github.io/graph-lab/#/thinking) · 42 段 Python 跟读 · 2 套往年卷精讲 |
 | TJ 抽象代数 | [交换复合顺序，追踪左右陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1) | [23 节正文](graph-lab/docs/algebra-coverage.md) · 69 道自测 · 4 周可打印复习页 |
 
 从顶部菜单切换课程，回到各自上次读到的位置。无需登录，学习记录只保存在本机浏览器，可按课程导出备份。
 
 ## 课程与教材
 
-**图论与算法** 配合程龚《图论与算法》（清华大学出版社）复习。每节先列考点和易错点，再给出定义、定理证明、算法伪代码与 Python 参考实现。2023、2024 年秋季期末卷均有整卷分析和逐题讲解。
+**图论与算法** 配合程龚《图论与算法》（清华大学出版社）和勘误表复习。从[第一章的主要内容](https://teng78.github.io/graph-lab/#/sec-1-1#overview)进入。每章开头给出要解决的问题和学习顺序，任一节都能打开全章的概念速记，遮住答案逐条回忆。2023、2024 年秋季期末卷保留整卷分析和逐题讲解。
+
+**同一张图能问出多少问题？** 试试[彼得森图串讲](https://teng78.github.io/graph-lab/#/map#petersen-1)。第 3 章发现十个奇度点，没法一笔画完。第 5 章把这十个点两两配对。到了[第 6 章](https://teng78.github.io/graph-lab/#/map#petersen-6)，让每对搭档之间的街道多走一次，拖动里程就能跟着邮递员走完最短的回路。另有[六条跨章路线](https://teng78.github.io/graph-lab/#/map)。
+
+- 从小节里的题名先读题，点“详解”看直觉、推导、例子和易错点。按 Esc 回到刚才的位置。用 `/` 搜 `Q7.29`，或在[题库](https://teng78.github.io/graph-lab/#/thinking)中按章筛选。
+- [思考题 7.29](https://teng78.github.io/graph-lab/#/sec-7-5#q-7.29)讲为什么可以撤回旧流量。在[算法 7.4 跟读器](https://teng78.github.io/graph-lab/#/sec-7-5#python-7-4-ff)连续点三次“下次变化”，就能看到 `r2` 由 1 变成 0，下一段又从 1 开始。跟读器按需加载固定输入在本机运行时的记录。下载 .py 可改输入重跑。
+- 讲义中的“动手看”可直接展开，点步骤定位。小图支持拖动、键盘移动、点选或调参，各图会提示可用操作。拖动使用 [D3 Drag](https://github.com/d3/d3-drag)，随站点一起打包，见[第三方许可](graph-lab/public/D3-LICENSES.txt)。
 
 **TJ 抽象代数** 依据 Thomas W. Judson 的 *Abstract Algebra: Theory and Applications*（2015）及中文选译本编写。四个课次（3-14 至 3-17）覆盖第 3、4、5、6、8、9、10 章，以及第 12、16 章各自的前两节。每节含推导、实验、3 道原创自测和 3 张复习卡。另附 261 道教材题的题号、页码、提示与选解状态，以及 17 条参考阅读。教材索引与复习页不计入学习进度。
 
@@ -33,6 +39,8 @@ npm run dev          # http://localhost:5173/#/sec-2-2
 
 ```bash
 npm run typecheck    # tsc --noEmit
+npm run report:study # 章、节、题解、跨章串讲和跟读器清单
+npm run check:python # 用 CPython 3.12 核对例子与执行记录
 npm run check:algebra  # TJ 课程范围、页码、题卡、实验与公式检查
 npm test             # Vitest 单测（算法层）
 npm run e2e          # Playwright 三档视口巡检（复用已运行的 dev server）
@@ -47,10 +55,13 @@ npx vite-node scripts/coverage-report.ts   # 逐节覆盖报告 → docs/coverag
 npx vite-node scripts/errata-report.ts     # 校勘清单 → docs/errata.md（与站内 #/errata 同源）
 npx vite-node scripts/katex-check.ts       # 全书公式逐条过 KaTeX，0 报错才算过
 SCAN_BASE=http://localhost:4173 npx vite-node scripts/layout-scan.ts   # 三档视口布局扫描（需先起服务）
+SCAN_BASE=http://localhost:4173 npm run scan:study   # 逐题展开，逐帧核查，逐个核对 .py 下载
 npx vite-node scripts/live-check.ts        # 线上站点冒烟检查（默认 https://teng78.github.io/graph-lab）
 ```
 
-各项闸门的最近一次实际结果见 `graph-lab/docs/test-results.md`。
+PowerShell 中先执行 `$env:SCAN_BASE='http://localhost:4173'`，再单独运行扫描命令。修改讲义里的 Python 函数后，用 `npm run record:python` 更新跟读数据，随后运行核对命令。可用 `PYTHON` 指定解释器。普通阅读、构建和部署无需安装 Python。
+
+各项检查的最近一次实际结果见[测试记录](graph-lab/docs/test-results.md)。
 
 ## 发布
 

@@ -15,6 +15,9 @@ import { useProgress } from '../store/progress';
 import { Icon, type IconName } from './Icon';
 import { SearchBox } from './SearchPanel';
 import { CourseSwitch } from './CourseSwitch';
+import { QuestionBank, QuestionReader } from './Thinking';
+import { sectionIdFor } from '../content/guides';
+import { withRelations } from '../content/study';
 const Algebra = React.lazy(() => import('../algebra/Course'));
 const graphLogo = new URL('../../graph.svg', import.meta.url).href;
 
@@ -26,6 +29,7 @@ const TOOLS: { id: string; label: string; Comp: React.ComponentType }[] = [
   { id: 'cards', label: '复习卡', Comp: CardsPage },
   { id: 'wrong', label: '错题本', Comp: WrongBookPage },
   { id: 'exam', label: '模拟卷', Comp: ExamPage },
+  { id: 'thinking', label: '思考题详解', Comp: QuestionBank },
   { id: 'map', label: '知识关系图', Comp: KnowledgeMap },
   { id: 'errata', label: '勘误表', Comp: ErrataPage },
   { id: 'backup', label: '备份', Comp: BackupPanel },
@@ -139,6 +143,13 @@ function GraphCourse() {
               {exam ? (ch.number === 11 ? '2024 秋期末卷' : '2023 秋期末卷') : ch.title}
               <Icon name="arrow" size={15} />
             </button>
+            {open && ch.number <= 10 && (
+              <div className="chapter-links">
+                <a href={'#/' + sectionIdFor(ch.number + '.1') + '#overview'}>导读</a>
+                <a href={'#/' + (section?.chapter === ch.number ? section.id : ch.sections[0].id) + '#memory'}>概念速记</a>
+                <a href={'#/thinking#chapter-' + ch.number}>思考题</a>
+              </div>
+            )}
             {open && ch.sections.map((sec) => (
               <a key={sec.id} className="sec" href={`#/${sec.id}`}
                 aria-current={sec.id === path ? 'page' : undefined}
@@ -163,7 +174,7 @@ function GraphCourse() {
     <aside className="rail" aria-label="本节侧栏">
       {overlayRail && <button className="icon-btn close-rail" onClick={() => setDrawer(null)} aria-label="关闭本节侧栏">
         <Icon name="close" /></button>}
-      <RailPanel key={section.id} section={section} />
+      <RailPanel key={section.id} section={withRelations(section)} />
     </aside>
   );
 
@@ -204,6 +215,7 @@ function GraphCourse() {
         {!overlayRail && showRail && rail}
       </div>
       {drawer && <Drawer side={drawer} close={() => setDrawer(null)}>{drawer === 'rail' ? rail : toc}</Drawer>}
+      <QuestionReader />
     </>
   );
 }

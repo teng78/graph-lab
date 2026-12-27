@@ -76,7 +76,7 @@ export const SET_PROPERTIES: Record<SetProperty, PropInfo> = {
     label: '二分图的一侧',
     element: 'vertex',
     goal: 'any',
-    definition: '集合内没有边：每条边都横跨集合与补集。',
+    definition: '两侧都要非空。每条边必须一端选中、另一端未选。',
     notation: '—',
   },
 };
@@ -118,18 +118,28 @@ export function checkProperty(
   const es = new Set(edgeIds);
 
   switch (prop) {
-    case 'independent-set':
     case 'bipartite-side': {
+      if (vs.size === 0 || vs.size === g.vertices.length) {
+        return { ...EMPTY, ok: false, reason: '划分必须把顶点分成两个非空部分。' };
+      }
+      const conflicts = g.edges.filter((e) => vs.has(e.u) === vs.has(e.v));
+      if (!conflicts.length) return { ...EMPTY, reason: '合法：每条边都横跨两侧。' };
+      const first = conflicts[0];
+      return {
+        ...EMPTY,
+        ok: false,
+        conflictEdges: conflicts.map((e) => e.id),
+        reason: `边 ${nm(first.u)}–${nm(first.v)} 的两端${vs.has(first.u) ? '都已选中' : '都未选中'}。检查两侧，把这两个顶点分开。`,
+      };
+    }
+    case 'independent-set': {
       const bad = g.edges.filter((e) => vs.has(e.u) && vs.has(e.v) && e.u !== e.v);
       const loops = g.edges.filter((e) => e.u === e.v && vs.has(e.u));
       const all = [...bad, ...loops];
       if (all.length === 0) {
         return {
           ...EMPTY,
-          reason:
-            prop === 'bipartite-side'
-              ? '合法：所选顶点之间没有边，可作为二分图的一侧。'
-              : '合法：所选顶点两两不相邻。',
+          reason: '合法：所选顶点两两不相邻。',
         };
       }
       return {
@@ -274,8 +284,11 @@ export function optimum(g: Graph, prop: SetProperty): Optimum {
     const eIds = info.element === 'edge' ? picked : [];
     const chk = checkProperty(g, prop, vIds, eIds);
     if (!chk.ok) continue;
-    if (prop === 'bipartite-side' && (picked.length === 0 || picked.length === g.vertices.length)) continue;
     best = { size, vertexIds: vIds, edgeIds: eIds };
+    if (info.goal === 'any') return best;
+  }
+  if (!best && prop === 'bipartite-side') {
+    return { size: -1, vertexIds: [], edgeIds: [], note: '找不到把顶点分为两个非空部分的合法二分划分。' };
   }
   return best ?? { size: 0, vertexIds: [], edgeIds: [] };
 }

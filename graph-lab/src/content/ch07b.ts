@@ -61,7 +61,7 @@ const ALLOWED_DIRECTED = {
   directed: true,
 };
 
-/** 图 7.6(b)：流网络。弧的书写顺序与图 7.6(b) 的容量表一致，
+/** 图 7.6(b) 的输油网络，保留相反方向各自的容量。
  *  并且把「正向弧」写在它的反向弧之前，这样 [[fig-7-6b]] 的标记能落到正确的弧上。 */
 const G76B: GraphSpec = {
   directed: true,
@@ -113,7 +113,27 @@ const G711: GraphSpec = {
   ],
 };
 
-/** 原创小流网络：5 个顶点、5 条弧，最大流的值为 4（最小割 S={s,a,b}、T={t}，容量 2+2）。 */
+/** 图 7.13。各源出弧容量总和为 8，替代四条理论上容量无限的弧。 */
+const G713: GraphSpec = {
+  directed: true,
+  vertices: [
+    { label: 's*', x: 55, y: 280 },
+    { label: 's1', x: 190, y: 140 }, { label: 's2', x: 190, y: 420 },
+    { label: 'v1', x: 330, y: 140 }, { label: 'v3', x: 330, y: 420 },
+    { label: 'v2', x: 470, y: 140 }, { label: 'v4', x: 470, y: 420 },
+    { label: 't1', x: 610, y: 140 }, { label: 't2', x: 610, y: 420 },
+    { label: 't*', x: 745, y: 280 },
+  ],
+  edges: [
+    { u: 's*', v: 's1', w: 8 }, { u: 's*', v: 's2', w: 8 },
+    { u: 's1', v: 'v1', w: 2 }, { u: 's1', v: 'v3', w: 2 }, { u: 's2', v: 'v3', w: 4 },
+    ...G76B.edges.filter(({ u, v }) => u !== 's' && v !== 't'),
+    { u: 'v2', v: 't1', w: 4 }, { u: 'v4', v: 't1', w: 2 }, { u: 'v4', v: 't2', w: 6 },
+    { u: 't1', v: 't*', w: 8 }, { u: 't2', v: 't*', w: 8 },
+  ],
+};
+
+/** 原创小流网络：4 个顶点、5 条弧，最大流的值为 4。 */
 const G75_ORIG: GraphSpec = {
   directed: true,
   vertices: [
@@ -147,6 +167,22 @@ const G75_BIP: GraphSpec = {
     { u: 'x2', v: 'y2' },
     { u: 'x3', v: 'y1' },
     { u: 'x3', v: 'y3' },
+  ],
+};
+
+/** 由上面的同一张二分图生成网络。每个 x 和 y 都只有一个配额。 */
+const G75_BIP_FLOW: GraphSpec = {
+  directed: true,
+  vertices: [
+    { label: 's', x: 65, y: 280 },
+    ...G75_BIP.vertices.map(v => ({ ...v, x: v.label.startsWith('x') ? 260 : 540 })),
+    { label: 't', x: 735, y: 280 },
+  ],
+  edges: [
+    ...G75_BIP.edges.map(e => ({ ...e, w: 1 })),
+    ...G75_BIP.vertices.map(({ label }) => label.startsWith('x')
+      ? { u: 's', v: label, w: 1 }
+      : { u: label, v: 't', w: 1 }),
   ],
 };
 
@@ -258,17 +294,26 @@ const FF_PYTHON = `def residual(cap, f, u, v):
     return r
 
 
+def residual_neighbors(vertices, cap):
+    # 即使原图只有 u→v，也要为撤回旧流预留 v→u 的搜索入口。
+    adj = {v: {} for v in vertices}
+    for u, v in cap:
+        adj[u][v] = adj[v][u] = None
+    return adj
+
+
 def ford_fulkerson(vertices, cap, s, t):
     """按教材算法 7.4（勘误后的写法）实现福特-法尔克森算法。
     cap: {(u, v): 容量}，只含原弧集 A；返回 (最大流的值, 流量字典 f)。"""
     f = {a: 0 for a in cap}
+    adj = residual_neighbors(vertices, cap)
     while True:
         # 第 1 行：在剩余网络 G_f 上用 DFS 找一条 s-t 增广路 P
         parent = {s: None}
         stack = [s]
         while stack and t not in parent:
             u = stack.pop()
-            for v in vertices:
+            for v in adj[u]:
                 if v in parent:
                     continue
                 if residual(cap, f, u, v) > 0:
@@ -317,10 +362,11 @@ def check_feasible(vertices, cap, f, s, t):
 def min_cut(vertices, cap, f, s):
     """返回 (S, T, 割弧, 割的容量)。S 取 G_f 中从 s 可达的全体顶点。"""
     seen = {s}
+    adj = residual_neighbors(vertices, cap)
     stack = [s]
     while stack:
         u = stack.pop()
-        for v in vertices:
+        for v in adj[u]:
             if v not in seen and residual(cap, f, u, v) > 0:
                 seen.add(v)
                 stack.append(v)
@@ -387,10 +433,10 @@ const sec74: Section = {
       title: '考点速览',
       items: [
         '距离只在**有向路**上定义：$\\mathrm{dist}(u,v)$ 是从 $u$ 到 $v$ 的最短有向路的长度；$v$ 从 $u$ 不可达时规定 $\\mathrm{dist}(u,v)=\\infty$（[[def-directed-distance]]）。',
-        '方向一反距离就变：教材公式 (7.7) 的距离矩阵**不对称**，$\\mathrm{dist}(v_1,v_4)=1$ 而 $\\mathrm{dist}(v_4,v_1)=2$，所以有向图的距离**不满足对称性**（[[thm-7-4-triangle|补充定理]]）。',
+        '方向一反距离可能改变：教材公式 (7.7) 的距离矩阵**不对称**，$\\mathrm{dist}(v_1,v_4)=1$ 而 $\\mathrm{dist}(v_4,v_1)=2$，所以有向图的距离**不满足对称性**（[[thm-7-4-triangle|补充定理]]）。',
         '三角不等式仍然成立：只要 $\\mathrm{dist}(u,v)$ 与 $\\mathrm{dist}(v,w)$ 都有限，就有 $\\mathrm{dist}(u,w)\\le\\mathrm{dist}(u,v)+\\mathrm{dist}(v,w)$。',
         '怎么算：教材 7.4.2 节只写了一句「可以通过扩展 BFS 算法解决，作为练习留给读者」，实现上就是把邻接表换成**只存出邻点**，其余与无向图 BFS 完全一样，$O(n+m)$（[[algo-7-4-bfs|补充算法]]）。',
-        '邻接矩阵的幂：$A^k$ 第 $i$ 行第 $j$ 列是长度为 $k$ 的 $v_i$-$v_j$ **有向路线**的条数（思考题 7.7）；距离要取「使该元素非零的最小 $k$」。',
+        '邻接矩阵的幂：$A^k$ 第 $i$ 行第 $j$ 列是长度为 $k$ 的 $v_i$-$v_j$ **有向路线**的条数（思考题 7.7）；距离要取「使该元素非零的最小非负整数 $k$」。',
         '易错：不可达必须写 $\\infty$，不能写 0、也不能写「不存在」；算距离时不能沿反向弧走。',
         '易错：$\\mathrm{dist}(u,u)=0$（长度为 0 的平凡有向路），但「$v$ 从 $u$ 可达」不蕴含「$u$ 从 $v$ 可达」，别把无向图的对称直觉带进来。',
         '易错：赋权有向图要换算法——迪杰斯特拉、贝尔曼-福特、弗洛伊德-沃舍尔，7.4 节的 BFS 只管不带权的图。',
@@ -398,8 +444,8 @@ const sec74: Section = {
     },
     {
       kind: 'p',
-      text: '在有向图中，随着方向的引入和路线等术语定义的变化，距离的定义随之变化，可以扩展 2.3.1 节中的定义，可以通过扩展 2.3.2 节介绍的 BFS 算法计算有向图中的距离。**教材 7.4 节没有给编号的定义、定理或算法**，只有两条思考题和三条练习。',
-      source: { tag: 'textbook', page: 104 },
+      text: '同一张街区图，从家到学校走一站，放学回家却得绕两站，这并不矛盾。第 2.3 节的 BFS 仍能逐层数距离，只须确保每次从路口出发时，仅查看箭头朝外的街道。',
+      source: { tag: 'supplement', page: 104 },
     },
     {
       kind: 'definition',
@@ -459,7 +505,7 @@ const sec74: Section = {
       ],
       proofSource: { tag: 'supplement' },
       necessity:
-        '三角不等式里「两个距离都有限」的前提不能省：若 $v$ 从 $u$ 不可达，则 $\\mathrm{dist}(u,v)=\\infty$，式子右边没有意义，而此时 $\\mathrm{dist}(u,w)$ 可以是任何值（包括 $\\infty$），结论无从谈起。',
+        '若中转的两段距离都有限，就可以实际拼出一条路线。若其中一段不可达，按扩展非负实数的约定，右侧为 $\\infty$，不等式仍成立，但它不再提供有用的有限上界。',
       logicalForm: '充分',
       figure: {
         graph: G71A,
@@ -471,7 +517,7 @@ const sec74: Section = {
     },
     {
       kind: 'p',
-      text: '**思考题 7.19 的答案**：设从 $v_i$ 到 $v_j$ 的距离为 $d$，则 $A^1,A^2,\\dots,A^{d-1}$ 的第 $i$ 行第 $j$ 列元素都是 $0$（长度不到 $d$ 的 $v_i$-$v_j$ 有向路线不存在），而 $A^d$ 的第 $i$ 行第 $j$ 列元素是一个**正整数**（至少有一条长度为 $d$ 的 $v_i$-$v_j$ 有向路线）。所以「距离」就是使 $(A^k)_{i,j}>0$ 成立的最小 $k$。',
+      text: '**思考题 7.19 的答案**　若 $1\\le d<\\infty$，所有低于 $d$ 的幂在该格都是 0，$(A^d)_{ij}$ 则恰好是最短有向路的条数。恰走 $d$ 步的路线不能再含有绕行，否则可以缩成更短的路。若 $i=j$，从 $A^0=I$ 就能读出距离为 0。若不可达，所有有限次幂的该格都为 0。',
       source: { tag: 'supplement' },
     },
     {
@@ -646,7 +692,7 @@ const sec74: Section = {
           '从 1 能到的是 1、2、3、4、5；剩下的顶点呢？',
         ],
         solution:
-          '有 2 个顶点从 1 不可达：6 和 7。从 1 出发的可达集合是 {1, 2, 3, 4, 5}（1→2，2→3，2→5，3→4，5→4），而弧 6→5、7→6 的方向都是「指向可达集合」，所以 6、7 谁也进不去。',
+          '从 1 出发可到 1、2、3、4、5。想沿 $5,6,7$ 走出去，第一步便被 $6\\to5$ 的方向挡住。6 和 7 都能沿箭头进入可达区域，但从区域内无法逆行出去。因此有 2 个点不可达。',
         source: { tag: 'original' },
       },
     },
@@ -670,7 +716,7 @@ const sec74: Section = {
           id: 'card-7-4-2',
           front: '有向图的距离满足对称性吗？满足三角不等式吗？',
           back: '**不满足对称性**（图 7.1(a)：$\\mathrm{dist}(v_1,v_4)=1$、$\\mathrm{dist}(v_4,v_1)=2$）；**满足三角不等式**：两项都有限时 $\\mathrm{dist}(u,w)\\le\\mathrm{dist}(u,v)+\\mathrm{dist}(v,w)$。',
-          oneLine: '对称性没了，三角不等式还在（前提是两项都有限）。',
+          oneLine: '距离一般不对称。中转的两段都有限时，三角不等式给出一条有限上界。',
           tags: ['三角不等式', '对称性', '思考题 7.20'],
         },
         {
@@ -719,24 +765,24 @@ const sec75: Section = {
         '流的值 $\\mathrm{val}(f)=f^-(t)-f^+(t)$，也就是源的净流出量；值最大的可行流是最大流（[[def-flow-value]]）。最大流一般不唯一，但值唯一。',
         '剩余容量 $r(u,v)=\\bigl(c(\\langle u,v\\rangle)-f(\\langle u,v\\rangle)\\bigr)+f(\\langle v,u\\rangle)$，两项只在对应弧存在时才计入；$r(u,v)>0$ 才有剩余弧（[[def-residual-network]]）。',
         '判最大流只看剩余网络：$f$ 是最大流 $\\iff$ $G_f$ 不含 $f$ 增广路（[[thm-7-6|定理 7.6]]）；最大流的值 = 最小源汇割的容量（[[thm-7-7|定理 7.7]]）。',
-        '福特-法尔克森每轮 $O(n+m)$，整数容量下总时间 $O((n+m)\\mathcal{V})$（$\\mathcal{V}$ 是最大流的值）；改用 BFS 找增广路可降到 $O(nm^2)$ 或 $O(n^2m)$，容量含无理数时也一定终止（[[algo-7-4-ff|算法 7.4]]）。',
+        '福特–法尔克森用邻接表时每轮 $O(n+m)$。整数容量下，成功增广至多 $\\mathcal V$ 轮，$\\mathcal V$ 是最大流值。实验用 BFS 选最少弧数的增广路，即 Edmonds–Karp 算法，时间上界 $O(nm^2)$，实数容量下也保证终止。',
         '易错：教材第 1 次印刷的算法 7.4 第 7 行把整条增广路共用的可增量 $r$ 覆盖成了 `r ← r − r′`，第 9 行又拿这个被改小的值去加流量，会算出**不守恒**的流；勘误表改为 `r′′ ← r − r′` 与 `+ r′′`，本站讲义与参考实现都按勘误后的写法。',
-        '易错：剩余网络的弧集 $A_f$ 与原弧集 $A$ 一般不同（思考题 7.25）；同一对顶点可以同时有两条方向相反的剩余弧，权分别是「正向可增量」与「反向可减量」。',
+        '易错　剩余弧集 $A_f$ 与原弧集 $A$ 未必相同（思考题 7.25）。若双向都有管道，每个方向的剩余权都要加两项，即本方向的空位与反方向可撤回的流量。',
         '易错：割的容量 $c(S,T)$ **只算尾在 $S$、头在 $T$ 的弧**，反向弧不算；而且必须 $s\\in S$、$t\\in T$ 才叫源汇割。',
       ],
     },
     {
       kind: 'p',
-      text: '桥梁问题、油气管道问题等都可以用「流网络」来建模。图 7.6 给出了两个例子：图 7.6(a) 是单行道的桥，弧旁标注的是限行人数；图 7.6(b) 是对应的流网络，弧旁标注的是容量。',
+      text: '图 7.1(b) 给每座桥标了限行人数，图 7.6(a) 则把城市间的输油管道标上每日运力。两题都要找单位时间内能送到终点的最大数量。把城市换成顶点、单向管道换成弧，双向管道换成一对反向弧，就得到图 7.6(b)。',
       source: { tag: 'textbook', page: 105 },
     },
     {
       kind: 'figure',
       id: 'fig-7-6b',
       caption: '图 7.6(b)　流网络（6 个顶点、10 条弧，弧旁数字是容量）',
-      source: { tag: 'textbook', page: 106, bookRef: '图 7.6(b)' },
+      source: { tag: 'textbook', page: 105, bookRef: '图 7.6(b)' },
       graph: G76B,
-      note: '弧的书写顺序与图 7.6(b) 的容量表一致，并且每对反向弧都把「正向弧」写在前面，因此图上的弧标记能落到正确的弧上。',
+      note: '沿上方和下方的通道分别看，$v_1\\to v_2$ 每天最多运 300 万桶，$v_3\\to v_4$ 最多运 200 万桶。这两条弧合起来限制了从左到右的总运力。',
     },
     {
       kind: 'heading',
@@ -783,7 +829,7 @@ const sec75: Section = {
       label: '定义 剩余容量 / 剩余网络',
       text: '对于流网络 $G$ 和可行流 $f$，**剩余容量**是函数 $r:V\\times V\\mapsto\\mathbf{R}_{\\geqslant 0}$，$r(u,v)$ 表示从 $u$ 到 $v$ 的流量的可增量，由下面两项相加得到：① $c(\\langle u,v\\rangle)-f(\\langle u,v\\rangle)$，**仅当**弧 $\\langle u,v\\rangle\\in A$ 存在时计入；② $f(\\langle v,u\\rangle)$，**仅当**弧 $\\langle v,u\\rangle\\in A$ 存在时计入。**剩余网络**是赋权有向图 $G_f=\\langle V,A_f,r\\rangle$，其中 $\\langle u,v\\rangle\\in A_f$ 当且仅当 $r(u,v)>0$。',
       counterexample:
-        '剩余网络的弧集与原弧集不同（思考题 7.25）：图 7.8(b) 中 $s$ 与 $v_1$ 之间只有弧 $v_1\\to s$（权 2），因为 $r(s,v_1)=2-2=0$；反过来 $r(v_1,s)=f(\\langle s,v_1\\rangle)=2>0$。',
+        '图 7.8(b) 中 $s\\to v_1$ 已送满 2，反向又没有原流可撤，所以 $r(s,v_1)=0$。反过来，可以撤掉刚送的 2，故 $r(v_1,s)=2$。这个例子说明剩余弧集与原弧集可以不同（思考题 7.25）。',
       source: { tag: 'textbook', page: 107, bookRef: '剩余容量与剩余网络的定义' },
     },
     {
@@ -810,7 +856,7 @@ const sec75: Section = {
       label: '定义 源汇割 / 割的容量',
       text: '在流网络 $G$ 中，$V$ 的划分 $S$ 和 $T$（即 $S\\cup T=V$ 且 $S\\cap T=\\varnothing$）若满足 $s\\in S$ 且 $t\\in T$，则称作 $G$ 的一个**源汇割**（source-sink cut），记作 $C_{S,T}$。尾在 $S$ 中、头在 $T$ 中的所有弧的容量之和称作源汇割 $C_{S,T}$ 的**容量**，记作 $c(S,T)$。例如对于图 7.6(b)，$S=\\{s,v_1,v_3\\}$、$T=\\{t,v_2,v_4\\}$ 构成一个源汇割，割弧是 $\\langle v_1,v_2\\rangle$ 和 $\\langle v_3,v_4\\rangle$，容量为 $3+2=5$。',
       counterexample:
-        '割的容量**只看方向**：从 $T$ 指向 $S$ 的弧（如本例中的 $\\langle v_2,v_1\\rangle$、$\\langle v_4,v_3\\rangle$）不计入 $c(S,T)$。另外，不是把 $s$ 和 $t$ 分开就算源汇割——必须同时有 $s\\in S$ 和 $t\\in T$。',
+        '只数从 $S$ 到 $T$ 的容量。图 7.6(b) 中 $v_2\\to v_1$ 虽然也越过边界，却是回程，不计入 $c(S,T)$。$v_3$ 与 $v_4$ 之间则只有一条正向原弧。',
       source: { tag: 'textbook', page: 108, bookRef: '源汇割与割的容量的定义' },
     },
     {
@@ -899,7 +945,7 @@ const sec75: Section = {
           basis: '[[def-residual-network|剩余容量定义]]',
         },
         {
-          text: '对任意 $v\\in T$、$u\\in S$：若 $\\langle v,u\\rangle\\in A$，则 $f(\\langle v,u\\rangle)=0$（否则 $r(v,u)\\ge f(\\langle v,u\\rangle)>0$，$v$ 也从 $s$ 可达）。',
+          text: '对任意 $v\\in T$、$u\\in S$：若 $\\langle v,u\\rangle\\in A$，则 $f(\\langle v,u\\rangle)=0$（否则 $r(u,v)\\ge f(\\langle v,u\\rangle)>0$，$v$ 也从 $s$ 可达）。',
           basis: '[[def-residual-network|剩余容量定义]]',
         },
         {
@@ -913,7 +959,7 @@ const sec75: Section = {
       ],
       proofSource: { tag: 'supplement' },
       necessity:
-        '这是**充要**条件，两边都不能省：只看「当前流有没有把某些弧饱和」是不够的，必须看剩余网络里有没有 $s$-$t$ 有向路。另外，$S$ 必须取成「$G_f$ 中从 $s$ 可达的全体顶点」；随手取一个把 $s$、$t$ 分开的划分只能得到 $\\mathrm{val}(f)\\le c(S,T)$，等号不一定成立。',
+        '只看部分弧是否饱和无法判定流是否最大。从剩余图中的源点开始搜索，取全部可达点能直接构造一个取等的割。任意选一个源汇割只能保证 $\\mathrm{val}(f)\\le c(S,T)$，未必取等。',
       logicalForm: '充要',
       figure: {
         graph: G76B,
@@ -935,8 +981,8 @@ const sec75: Section = {
       idea: '推论 7.2 已经给出「任何流的值 $\\le$ 任何割的容量」，所以只要找到一条流和一条割使等号成立，最大流和最小割就同时被确定。定理 7.6 的（⇐）方向正好构造了这样一对：取 $S$ 为 $G_f$ 中从 $s$ 可达的顶点。',
       proof: [
         {
-          text: '取一个最大流 $f$（存在性由定理 7.6 的（⇐）方向给出：不断沿增广路增广，直到 $G_f$ 中没有 $s$-$t$ 有向路），令 $S$ 为 $G_f$ 中从 $s$ 可达的顶点集合，$T=V\\setminus S$。',
-          basis: '[[thm-7-6|定理 7.6]]',
+          text: '取最大流 $f$。它一定存在，因为有限容量下可行流组成非空闭有界集，流值是连续函数（思考题 7.23）。由定理 7.6，剩余图中没有增广路。设从 $s$ 可达的点集为 $S$，令 $T=V\\setminus S$。',
+          basis: '极值定理与 [[thm-7-6|定理 7.6]]',
         },
         {
           text: '由定理 7.6 的（⇐）证明，$\\mathrm{val}(f)=c(S,T)$。',
@@ -974,7 +1020,7 @@ const sec75: Section = {
     },
     {
       kind: 'p',
-      text: '福特-法尔克森算法由福特（Lester Randolph Ford Jr.，1927—）和法尔克森（Delbert Ray Fulkerson，1924—）于 1956 年提出。它的想法非常直接：从零流开始，只要剩余网络里还有增广路，就沿着它把流推过去。算法输出的最大流是**不确定的**，具体输出取决于增广路的选择；最大流的值则是确定的。',
+      text: '福特–法尔克森算法从零流开始，反复在剩余网络中寻找增广路。每轮都允许撤销一部分已经安排的运输。选路次序可能影响最终的运送方案，但不会改变最大流值。',
       source: { tag: 'textbook', page: 109 },
     },
     {
@@ -995,8 +1041,8 @@ const sec75: Section = {
       correctness:
         '每轮 while 循环开始前只有两种情况：要么 $G_f$ 不含 $f$ 增广路，由定理 7.6 最大流已找到，算法输出即可；要么 $G_f$ 含 $f$ 增广路，则本轮把流的值增加这条路的可增量。因此算法运行结束时输出的流是最大流。**这一论证要求同一条增广路上的每条弧都用同一个 $r$**，这正是勘误要修的地方。',
       complexity:
-        '每轮 while 循环在 $G_f$ 上做一次 DFS，$O(n+m)$。当 $G$ 中所有弧的容量都是正整数时，每轮把流的值增加一个正整数；若最大流的值为 $\\mathcal{V}$，则 while 循环的轮数为 $O(\\mathcal{V})$，总时间 $O((n+m)\\mathcal{V})$。若改用 BFS 找增广路，可降到 $O(nm^2)$ 或 $O(n^2m)$，并且容量含无理数时也一定终止。',
-      storage: '邻接矩阵或邻接表存容量；另需一个流量表和一个剩余容量表，外加 DFS 的访问标记与栈。',
+        '用邻接表时，找一条增广路并调整流量需要 $O(n+m)$ 时间。整数容量下每次成功至少增 1，算上最后一次失败的搜索，总时间为 $O((n+m)(1+\\mathcal V))$。实验中的 Edmonds–Karp 每轮用 BFS 取最短增广路，时间上界 $O(nm^2)$，实数容量下也终止。教材另列的 $O(n^2m)$ 界对应分层图上批量增广的做法。',
+      storage: '参考实现用字典保存原始容量和流量。邻接表列出每条弧的两个方向，用于正送及撤回。搜索时按需计算剩余容量。总空间 $O(n+m)$。',
       python: FF_PYTHON,
       lab: 'lab-7-5-flow',
       source: {
@@ -1046,7 +1092,7 @@ const sec75: Section = {
     },
     {
       kind: 'p',
-      text: '按印刷版伪代码（第 7 行写 `r ← r − r′`）手工跑图 7.9 的第 2 轮会出什么问题？增广路是 $s\\to v_3\\to v_1\\to v_2\\to t$，可增量 $r=3$。处理弧 $\\langle v_3,v_1\\rangle$ 时先要把反向弧 $\\langle v_1,v_3\\rangle$ 的流量减掉 2，于是 $r$ 被改成 1；接下来 $\\langle v_1,v_2\\rangle$ 与 $\\langle v_2,t\\rangle$ 各自只加 1，而不是加 3。结果 $v_1$ 的流入是 3、流出只有 2，**守恒约束被破坏**。而教材自己的图 7.9(e) 给出的却是 $f(\\langle v_1,v_2\\rangle)=3|3$、$f(\\langle v_2,t\\rangle)=3|4$，正好说明应该用 $r\'\'$ 保留每条弧各自的可增量。',
+      text: '图 7.9 第 2 轮沿 $s\\to v_3\\to v_1\\to v_2\\to t$ 增广 3。到 $v_3\\to v_1$ 这段，先撤回反向流 2，再正送 1。若照初印把全路的 $r$ 改成 1，后两段也会各只送 1。此时 $v_1$ 收到来自 $s$ 的 2 和来自 $v_3$ 的 1，却只向 $v_2$ 送出 1，积压了 2。按勘误，局部余量 $r^{\\prime\\prime}=1$ 仅用于这一段，下一段重新从 $r=3$ 开始。于是 $v_1$ 收 3、送 3，和图 7.9(e) 一致。',
       source: { tag: 'supplement' },
     },
     {
@@ -1054,9 +1100,9 @@ const sec75: Section = {
       lab: {
         id: 'lab-7-5-flow',
         kind: 'algo-player',
-        title: '① 在图 7.6(b) 上跑最大流：最大流 5、最小割 5',
+        title: '① 找到限制总运力的两条管道',
         question:
-          '起点 s、终点 t，单步跑一遍。跑完后看结论表：最大流的值是多少？最小割的 $S$、$T$ 各是哪些顶点？割边是不是 $\\langle v_1,v_2\\rangle$ 和 $\\langle v_3,v_4\\rangle$？再切到第二张图（所有容量都是 1），看最大流的值怎么变——这就是图 7.11。',
+          '从 $s$ 到 $t$ 跑一遍，先猜哪两条弧会决定上限，再看结论表中的最小割。切到图 7.11，把所有容量都改为 1。再切到图 7.13，用超源和超汇连接两个供给点、两个目的地。哪一组弧仍然限制了总运力？',
         graph: G76B,
         allowed: ALLOWED_DIRECTED,
         start: 's',
@@ -1066,10 +1112,11 @@ const sec75: Section = {
             { label: '图 7.6(b)', graph: G76B, start: 's', target: 't' },
             { label: '图 7.11（容量全 1）', graph: G711, start: 's', target: 't' },
             { label: '原创小网络', graph: G75_ORIG, start: 's', target: 't' },
+            { label: '图 7.13（多源多汇）', graph: G713, start: 's*', target: 't*' },
           ],
         },
         algorithmId: 'algo-7-4-ff',
-        source: { tag: 'original' },
+        source: { tag: 'supplement' },
       },
     },
     {
@@ -1077,13 +1124,19 @@ const sec75: Section = {
       lab: {
         id: 'lab-7-5-bipartite',
         kind: 'algo-player',
-        title: '② 练习 7.21：二分图最大匹配与最大流是同一件事',
+        title: '② 同一张二分图，分别算最大匹配和最大流',
         question:
-          '把二分图的每条边换成一条容量为 1 的弧、再加超源超汇，最大流的值就等于最大匹配的边数。这里直接跑增广路版的最大匹配，单步观察每条增广路是怎样把匹配加大的。',
+          '先用[[lab-5-1-augment|第 5 章的增广路]]选配对，再切换到单位容量网络。每条边由左部指向右部。源到每个 $x_i$、每个 $y_j$ 到汇各加一条容量为 1 的弧。一单位流经过 $s\\to x_i\\to y_j\\to t$，就表示选中了这对。两端的容量为何恰好能防止重复选人？对比「匹配大小」和「最大流值」验证你的判断。',
         graph: G75_BIP,
         allowed: ALLOWED_UNDIRECTED,
-        params: { algorithm: 'bipartite-matching' },
-        source: { tag: 'original' },
+        params: {
+          algorithm: 'bipartite-matching',
+          variants: [
+            { label: '二分图匹配', graph: G75_BIP, algorithm: 'bipartite-matching' },
+            { label: '转成单位容量网络', graph: G75_BIP_FLOW, algorithm: 'max-flow', start: 's', target: 't' },
+          ],
+        },
+        source: { tag: 'supplement' },
       },
     },
     {
@@ -1103,10 +1156,10 @@ const sec75: Section = {
       kind: 'theorem',
       id: 'thm-7-8',
       label: '定理 7.8',
-      problem: '整数容量的流网络，最大流的值一定是整数吗？最大流本身能不能拆成「一条路一个单位」的形式？',
+      problem: '容量都是整数，能否找到一个达到最大流值、又能拆成若干趟单位运输的方案？',
       statement:
         '对于所有弧的容量都是整数的流网络：最大流的值是整数，存在一个最大流是整数流，且该最大流可表示为若干单位路径流的和。',
-      idea: '福特-法尔克森从零流出发，每次沿一条增广路推一个整数（各弧剩余容量都是整数，取最小值仍是整数），所以全程都是整数流；把每一轮增广按「每条弧 1 个单位」拆开，就得到若干单位路径流。',
+      idea: '先用整数增广保证最终流量为整数，再把每条正流量弧拆成单位弧。逐圈去掉原地打转的运输后，顺着箭头就能逐条取出源到汇的路线。',
       proof: [
         {
           text: '零流是整数流。归纳假设：某轮开始时 $f$ 是整数流，则剩余容量 $r(u,v)$ 的两项 $c(\\langle u,v\\rangle)-f(\\langle u,v\\rangle)$ 与 $f(\\langle v,u\\rangle)$ 都是整数，所以 $G_f$ 中每条弧的权都是整数。',
@@ -1117,17 +1170,21 @@ const sec75: Section = {
           basis: '[[def-augmenting-path|可增量定义]] + [[algo-7-4-ff|算法 7.4]]',
         },
         {
-          text: '算法运行结束时得到的是最大流（定理 7.6），所以存在一个最大流是整数流，最大流的值也是整数。',
+          text: '每次成功增广都让流值至少增加 1，源出弧容量总和有限，所以必然终止。由定理 7.6，算法给出整数最大流 $f$，其值 $F$ 是整数。',
           basis: '[[thm-7-6|定理 7.6]]',
         },
         {
-          text: '把每一轮的增广量按弧拆成 $r$ 个「每条弧 1 个单位」的流，每一个这样的流恰好是一条 $s$-$t$ 有向路上的单位路径流，故最大流是若干单位路径流的和。',
-          basis: '[[def-integer-flow|单位路径流定义]]',
+          text: '用 $f(a)$ 条同向单位弧表示每条弧 $a$ 上的运输。每发现一个有向圈，逐段各删去一条单位弧。圈上各点的入度、出度同时减 1，守恒和源汇的净流量都不变。重复至无圈，得到同值的整数最大流 $g$。',
+          basis: '第 191 页公式 (B.20) 上方的勘误与流量守恒',
+        },
+        {
+          text: '只要还剩正的净流，就能从源出发。中间点有入必有出，无圈又保证不会重访，故一路可走到汇。每次取走一条这样的路，净流减 1。取满 $F$ 次后，各点出入平衡且无圈，若仍有弧就能不断沿弧前进直至成圈，矛盾。故 $g$ 恰是这些单位路径流的和。',
+          basis: '[[def-integer-flow|单位路径流定义]] 与思考题 7.36',
         },
       ],
       proofSource: { tag: 'supplement' },
       necessity:
-        '「所有弧的容量都是整数」这个前提不能去掉：当容量含无理数时，福特-法尔克森有可能永远运行不下去（教材印刷页 109 末尾明确指出这一点），也就谈不上「存在整数最大流」。',
+        '只有一条容量为 $1/2$ 的 $s\\to t$ 弧时，最大流值为 $1/2$，可见不能去掉整数容量前提。还要注意，增广路可能撤回旧流，不能把历轮增广路原样相加。应从最终运输方案出发，先去圈再分解。',
       logicalForm: '充分',
       figure: {
         graph: G76B,
@@ -1135,6 +1192,11 @@ const sec75: Section = {
           '图 7.10 的三个单位路径流：$f_1$ 走 $s\\to v_1\\to v_2\\to t$，$f_2$ 走 $s\\to v_3\\to v_1\\to v_2\\to t$，$f_3$ 走 $s\\to v_3\\to v_4\\to t$；图 7.7(b) 的最大流 $=2f_1+f_2+2f_3$。',
       },
       source: { tag: 'textbook', page: 111, bookRef: '定理 7.8' },
+    },
+    {
+      kind: 'p',
+      text: '**图 7.13 中的无穷大怎么输入？**　图 7.12 中两处源头对外总运力是 $2+2+4=8$，因此把四条新增弧容量都设为 8 已经足够。回到 [[lab-7-5-flow|多源多汇实验]]，选择「图 7.13」。左半边跨向右半边的弧仍然只有 $v_1\\to v_2$ 和 $v_3\\to v_4$，运力合计 $3+2=5$。从 $s_1$ 经上方送 2，从 $s_2$ 经 $v_3,v_1,v_2$ 送 1，再经下方送 2，正好送满这道割。',
+      source: { tag: 'supplement', page: 113, bookRef: '图 7.12、7.13' },
     },
     {
       kind: 'p',
@@ -1187,7 +1249,7 @@ const sec75: Section = {
             explain: '正确。所有弧流量为 0，既满足容量约束也满足守恒约束。',
           },
           {
-            text: '剩余网络的弧集 $A_f$ 与原弧集 $A$ 相同',
+            text: '任取一个可行流，剩余网络的弧集 $A_f$ 一定与原弧集 $A$ 相同',
             correct: false,
             explain:
               '不正确。$A_f$ 只含剩余容量大于 0 的弧：图 7.8(b) 中 $s$ 与 $v_1$ 之间只有 $v_1\\to s$，因为 $r(s,v_1)=2-2=0$。',
@@ -1211,11 +1273,11 @@ const sec75: Section = {
         ],
         hints: [
           '先回忆 [[def-feasible-flow]]：容量约束 + 守恒约束；零流两者都满足。',
-          '[[def-residual-network]]：$A_f$ 只含 $r>0$ 的弧，所以 $A_f\\ne A$。',
+          '[[def-residual-network]] 只保留剩余容量为正的弧。原弧全部有正容量时，分别试试零流与饱和的单向弧。',
           '[[def-source-sink-cut]]：割的容量只看一个方向。',
         ],
         solution:
-          '正确的是第 1、3、5 条。零流总是可行流；最大流 ⇔ 剩余网络无增广路（定理 7.6）；整数容量下存在整数最大流（定理 7.8）。剩余网络的弧集与原弧集不同（$r=0$ 的弧不在 $A_f$ 里），割的容量也只算尾在 $S$、头在 $T$ 的弧。',
+          '正确的是第 1、3、5 条。零流总是可行流；最大流 ⇔ 剩余网络无增广路（定理 7.6）；整数容量下存在整数最大流（定理 7.8）。剩余网络的弧集与原弧集未必相同（$r=0$ 的弧不在 $A_f$ 里），割的容量也只算尾在 $S$、头在 $T$ 的弧。',
         source: { tag: 'original' },
       },
     },
@@ -1259,7 +1321,7 @@ const sec75: Section = {
           '沿 $s\\to a\\to t$ 推 2、沿 $s\\to b\\to t$ 推 2，看能不能再推第 5 个单位。',
         ],
         solution:
-          '最大流的值为 4。上界：$t$ 的两条入弧 $\\langle a,t\\rangle$、$\\langle b,t\\rangle$ 容量都是 2，所以任何流的值不超过 4。下界：取 $f(\\langle s,a\\rangle)=2$、$f(\\langle a,t\\rangle)=2$、$f(\\langle s,b\\rangle)=2$、$f(\\langle b,t\\rangle)=2$、$f(\\langle a,b\\rangle)=0$，这是可行流且值为 4。由定理 7.7，最小割是 $S=\\{s,a,b\\}$、$T=\\{t\\}$，容量 $2+2=4$。弧 $\\langle a,b\\rangle$ 在这里用不上，因为 $b\\to t$ 的容量只有 2。',
+          '最大流的值为 4。上界：$t$ 的两条入弧 $\\langle a,t\\rangle$、$\\langle b,t\\rangle$ 容量都是 2，所以任何流的值不超过 4。下界：取 $f(\\langle s,a\\rangle)=2$、$f(\\langle a,t\\rangle)=2$、$f(\\langle s,b\\rangle)=2$、$f(\\langle b,t\\rangle)=2$、$f(\\langle a,b\\rangle)=0$，这是可行流且值为 4。由定理 7.7，最小割是 $S=\\{s,a,b\\}$、$T=\\{t\\}$，容量 $2+2=4$。本方案没有使用 $a\\to b$。若把 $s\\to b$ 的 1 个单位改由 $s\\to a\\to b$ 运送，仍能得到同样大的流。',
         source: { tag: 'original' },
       },
     },
@@ -1289,8 +1351,8 @@ const sec75: Section = {
         {
           id: 'card-7-5-3',
           front: '福特-法尔克森算法的复杂度和终止性？',
-          back: '每轮 while 循环做一次 DFS，$O(n+m)$；所有容量都是正整数时轮数为 $O(\\mathcal{V})$，总时间 $O((n+m)\\mathcal{V})$。改用 BFS 找增广路可降到 $O(nm^2)$ 或 $O(n^2m)$，且容量含无理数时也一定终止。',
-          oneLine: '$O((n+m)\\mathcal{V})$；BFS 版 $O(nm^2)$ 且必定终止。',
+          back: '邻接表 DFS 每轮 $O(n+m)$。整数容量下成功增广至多 $\\mathcal V$ 轮，有理容量可先统一分母。任意选路在无理容量下可能不停。每轮用 BFS 选最短增广路的 Edmonds–Karp 时间上界为 $O(nm^2)$，总能终止。',
+          oneLine: '整数容量时成功增广至多 $\\mathcal V$ 轮，Edmonds–Karp 为 $O(nm^2)$。',
           tags: ['算法 7.4', '复杂度', '福特-法尔克森'],
         },
       ],
@@ -1359,7 +1421,7 @@ export const ch07Cheatsheet: CheatRow[] = [
   },
   {
     item: '关联矩阵 $M(G)$',
-    condition: '$M_{i,j}=-1$ 表示 $a_j$ 以 $v_i$ 为尾，$M_{i,j}=1$ 表示以 $v_i$ 为头；自环记 $2$',
+    condition: '弧尾 $M_{i,j}=+1$，弧头 $M_{i,j}=-1$，自环记 $2$。横查 $m$ 列求绝对值和得该点的度，竖查 $n$ 行求绝对值和得 2。',
     pitfall: '勘误：第 1 次印刷第 95 页公式 (7.4)、(7.5) 下方有 4 处把弧写成「$e_j$」，应为「$a_j$」。',
   },
   {
@@ -1380,8 +1442,8 @@ export const ch07Cheatsheet: CheatRow[] = [
   },
   {
     item: '定理 7.2（强连通判据）',
-    condition: '$G$ 强连通 $\\iff$ $G$ 中存在经过 $V$ 中所有顶点的**有向闭路线**',
-    pitfall: '易错：结论里是「有向闭路线」，不是「有向圈」；强连通图可以没有有向圈（无圈图只有一个顶点时除外）。',
+    condition: '至少两个顶点时，$G$ 强连通 $\\iff$ $G$ 中存在经过 $V$ 中所有顶点的**有向闭路线**',
+    pitfall: '非平凡强连通图中每条弧都在某个有向圈上，但未必有一个圈经过所有顶点。两有向三角形共用一个点就是反例。',
   },
   {
     item: '罗宾斯定理（定理 7.3）',
@@ -1413,7 +1475,7 @@ export const ch07Cheatsheet: CheatRow[] = [
     condition: '从 $u$ 到 $v$ 的**最短有向路**的长度；$v$ 从 $u$ 不可达时规定为 $\\infty$',
     algorithm: '有向 BFS（邻接表只存出邻点）',
     complexity: '$O(n+m)$',
-    pitfall: '易错：距离**不对称**（图 7.1(a)：$\\mathrm{dist}(v_1,v_4)=1$、$\\mathrm{dist}(v_4,v_1)=2$）；三角不等式要求两项都有限；赋权图要换迪杰斯特拉等算法。',
+    pitfall: '距离一般不对称。图 7.1(a) 中 $v_1$ 到 $v_4$ 只要 1 步，反向要 2 步。三角不等式仍成立。带权时先看权值条件再选择算法。',
   },
   {
     item: '邻接矩阵的幂 $A^k$',
@@ -1439,7 +1501,7 @@ export const ch07Cheatsheet: CheatRow[] = [
   {
     item: '剩余容量与剩余网络',
     condition: '$r(u,v)=\\bigl(c(\\langle u,v\\rangle)-f(\\langle u,v\\rangle)\\bigr)+f(\\langle v,u\\rangle)$；$A_f$ 只含 $r>0$ 的弧',
-    pitfall: '易错：$A_f\\ne A$（思考题 7.25）；两项各自「只在对应弧存在时」计入；同一对顶点可以同时有两条反向剩余弧。',
+    pitfall: '$A_f$ 和 $A$ 可能相同，也可能不同（思考题 7.25）。原弧的容量总和总等于剩余弧的权和（思考题 7.26）。',
   },
   {
     item: '增广路与可增量',
@@ -1465,7 +1527,7 @@ export const ch07Cheatsheet: CheatRow[] = [
     item: '算法 7.4 福特-法尔克森',
     condition: '零流起步；DFS 在 $G_f$ 找增广路，可增量 $r$；对路上每条弧**先减反向弧、再加正向弧**',
     algorithm: 'DFS 找增广路（本站实验为 BFS 版）',
-    complexity: '$O((n+m)\\mathcal{V})$（整数容量）；BFS 版 $O(nm^2)$ 或 $O(n^2m)$',
+    complexity: '$O((n+m)(1+\\mathcal V))$（整数容量）。Edmonds–Karp 为 $O(nm^2)$。',
     pitfall: '勘误：第 1 次印刷第 7 行「$r\\leftarrow r-r\'$」、第 9 行「$+r$」会破坏流守恒，应为 $r\'\'$；容量含无理数时可能不终止。',
   },
   {
@@ -1476,6 +1538,6 @@ export const ch07Cheatsheet: CheatRow[] = [
   {
     item: '多源多汇 $\\to$ 单源单汇',
     condition: '加超源 $s^*$（到每个源一条 $\\infty$ 弧）与超汇 $t^*$（每个汇到它一条 $\\infty$ 弧）',
-    pitfall: '易错：超源超汇的弧容量取 $\\infty$，不能设成有限值，否则会凭空造出瓶颈。',
+    pitfall: '无穷大表示不再增加瓶颈。实际计算时可用足够大的有限上界，例如所有原弧容量之和。图 7.13 仅用源点出弧总容量 8 就够了。',
   },
 ];

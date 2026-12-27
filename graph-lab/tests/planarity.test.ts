@@ -36,6 +36,28 @@ const idOf = (g: Graph, label: string): VertexId => g.vertices.find((v) => v.lab
 const names = (g: Graph, ids: VertexId[]): string[] => ids.map((id) => labelOf(g).get(id)!);
 const edgeOf = (g: Graph, id: EdgeId) => g.edges.find((e) => e.id === id)!;
 
+describe('按图上坐标辨认外面', () => {
+  it('一条对角线分出两个内三角形，外面仍是四边形', () => {
+    const g = mkPos([
+      { label:'a', x:0, y:0 }, { label:'b', x:10, y:0 },
+      { label:'c', x:10, y:10 }, { label:'d', x:0, y:10 },
+    ], [['a','b'],['b','c'],['c','d'],['d','a'],['a','c']]);
+    const result = facesFromRotation(g, rotationFromPositions(g));
+    expect(result.faces[result.outerFaceIndex].edges).toHaveLength(4);
+  });
+
+  it.each([1,-1])('两条悬边都向外，沿外面应走过七条半边，坐标方向 %i', (sign) => {
+    const g = mkPos([
+      { label:'a', x:0, y:0 }, { label:'b', x:10, y:0 }, { label:'c', x:5, y:10*sign },
+      { label:'x', x:-4, y:2*sign }, { label:'y', x:14, y:2*sign },
+    ], [['a','b'],['b','c'],['c','a'],['a','x'],['b','y']]);
+    const result = facesFromRotation(g, rotationFromPositions(g));
+    const outer = result.faces[result.outerFaceIndex];
+    expect(outer.edges).toHaveLength(7);
+    for (const bridge of result.bridges) expect(outer.edges.filter(e=>e===bridge)).toHaveLength(2);
+  });
+});
+
 function makeRng(seed: number): () => number {
   let s = seed >>> 0;
   return () => {

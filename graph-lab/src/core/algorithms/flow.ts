@@ -38,17 +38,18 @@ export interface MaxFlowResult {
   minCut: { S: VertexId[]; T: VertexId[]; cutEdges: EdgeId[]; capacity: number };
 }
 
-/** 教材算法 7.4（印刷页 110）逐行照录；数组下标 + 1 就是原书行号。 */
+/** 教材算法 7.4（印刷页 110）按两组勘误修正，插入局部副本后行号顺延。 */
 export const FLOW_PSEUDOCODE = [
   'while G_f 含 f 增广路 P do',
   '  r ← min{ r(u,v) : ⟨u,v⟩ ∈ P 经过的所有弧 }',
   '  foreach ⟨u,v⟩ ∈ P 经过的所有弧 do',
+  '    r′′ ← r',
   '    if ⟨v,u⟩ ∈ A then',
   '      r′ ← min{ f(⟨v,u⟩), r }',
   '      f(⟨v,u⟩) ← f(⟨v,u⟩) − r′',
-  '      r ← r − r′',
+  '      r′′ ← r − r′',
   '    if ⟨u,v⟩ ∈ A then',
-  '      f(⟨u,v⟩) ← f(⟨u,v⟩) + r',
+  '      f(⟨u,v⟩) ← f(⟨u,v⟩) + r′′',
   '输出 ⟨f⟩',
 ];
 
@@ -125,6 +126,8 @@ function solve(
     list.sort((a, b) => {
       const c = compareLabel(labelOf.get(a.to) ?? '', labelOf.get(b.to) ?? '');
       if (c !== 0) return c;
+      // 同向的几个残量分量中优先撤回已发出的反向流，再用正向余量。
+      if (directed && a.forward !== b.forward) return a.forward ? 1 : -1;
       if (a.edge.id !== b.edge.id) return a.edge.id < b.edge.id ? -1 : 1;
       return a.forward === b.forward ? 0 : a.forward ? -1 : 1;
     });
@@ -138,6 +141,7 @@ function solve(
   let round = 0;
   let total = 0;
   let bottleneck: number | undefined;
+  let local: number | undefined;
   let queue: VertexId[] = [];
   let changed = new Set<EdgeId>();
 
@@ -175,6 +179,7 @@ function solve(
     vars: [
       { name: 'val(f)', value: String(total) },
       { name: '可增量 r', value: bottleneck === undefined ? '—' : String(bottleneck) },
+      { name: '本弧 r′′', value: local === undefined ? '—' : String(local) },
       { name: 'while 轮次', value: String(round) },
     ],
     queue: queue.map(name),
@@ -335,22 +340,37 @@ function solve(
     });
 
     for (const slot of slots) {
+      local = r;
+      push({
+        kind: 'reset-local', codeLine: 4,
+        title: `${slotName(slot)} 重新取 r′′ = ${r}`,
+        why: '每条弧各领一份相同的增广量。上一条弧即使把整份额度用于退回旧流，也不会改变这一份。',
+      }, false);
       if (slot.forward) slot.edge.x += r;
       else slot.edge.x -= r;
       changed.add(slot.edge.id);
       push(
         {
           kind: 'augment',
-          codeLine: slot.forward ? 9 : 6,
+          codeLine: !directed || slot.forward ? 10 : 7,
           title: `沿弧 ${slotName(slot)} 增广 ${r}`,
-          why: slot.forward
-            ? `正向弧的流量增加 r（算法 7.4 第 8~9 行），剩余容量相应减少。`
-            : `先减少反向弧的流量 r（算法 7.4 第 4~7 行），相当于沿该方向增广。`,
+          why: !directed ? '用净流量记账。两端的正负号对应方向，本轮只更新这条边的净流。'
+            : slot.forward
+              ? `此步使用正向剩余容量，按勘误后的第 10 行增加 r′′ = ${r}。`
+              : `按第 7 行撤回 ${name(slot.to)}→${name(slot.from)} 上的 ${r} 单位旧流。这一步沿残量网络的反向弧走。`,
         },
         false,
       );
+      if (directed && !slot.forward) {
+        local = 0;
+        push({
+          kind: 'refund', codeLine: 8, title: `本弧用完额度，r′′ = 0，整条路仍有 r = ${r}`,
+          why: '播放器按残量分量找路，此步选中的是撤销旧流的分量。全部额度已用于撤回，不再加到正向弧。',
+        }, false);
+      }
     }
 
+    local = undefined;
     total += r;
     push({
       kind: 'augmented',
@@ -438,7 +458,7 @@ function solve(
 
   push({
     kind: 'done',
-    codeLine: 10,
+    codeLine: 11,
     title: `最大流 val(f) = ${maxFlow}，最小割容量 c(S,T) = ${capacity}`,
     why:
       `由最大流最小割定理（定理 7.7），最大流的值等于所有源汇割容量的最小值，这里二者都是 ${maxFlow}；` +

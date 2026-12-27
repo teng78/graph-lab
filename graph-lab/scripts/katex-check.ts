@@ -2,6 +2,8 @@
 // 运行：cd graph-lab && npx vite-node scripts/katex-check.ts
 import katex from 'katex';
 import { chapters } from '../src/content';
+import { guides } from '../src/content/guides';
+import { questions } from '../src/content/thinking';
 
 import { inlineTokens, mathToken } from '../src/content/inline';
 
@@ -50,6 +52,8 @@ for (const ch of chapters) {
   walk(ch.cheatsheet, `ch${ch.number}.cheatsheet`);
   walk(ch.opening, `ch${ch.number}.opening`);
 }
+walk(guides, 'guides');
+for (const q of questions) walk(q, '思考题 ' + q.id);
 
 console.log(`检查公式 ${checked} 条，KaTeX 报错 ${bad.length} 条`);
 for (const b of bad) {

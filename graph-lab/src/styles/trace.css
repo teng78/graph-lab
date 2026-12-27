@@ -1,0 +1,72 @@
+.py-fold { margin: 10px 0; }
+.py-fold > summary {
+  display: flex; align-items: center; gap: 7px; padding: 7px 0; flex-wrap: wrap;
+  font: 600 14px/1.6 var(--font-ui); color: var(--deep-2); cursor: pointer; list-style: none;
+}
+.py-fold > summary::-webkit-details-marker { display: none; }
+.py-fold > summary span { color: var(--ink-2); flex: 1; font-size: 13.5px; font-weight: 400; }
+.py-fold[open] > summary svg:last-child { transform: rotate(90deg); }
+.py-player { border: 1px solid var(--rule); border-radius: var(--radius); overflow: clip; background: var(--paper);
+  font: 14px/1.65 var(--font-ui); text-indent: 0; color: var(--ink); overflow-wrap: anywhere; container: py / inline-size; }
+.py-player .py-intro, .py-player .py-answer, .py-watch { padding: 12px 16px; }
+.py-player .py-intro strong, .py-player .py-answer strong { font-size: 16px; color: var(--deep-2); }
+.prose .py-player p { text-indent: 0; margin: 4px 0; color: var(--ink-2); }
+.py-player summary { cursor: pointer; font-size: 13.5px; color: var(--deep-2); padding-block: 4px; }
+.py-others nav { display: grid; gap: 3px; padding-left: 12px; border-left: 2px solid var(--rule); }
+.py-others a { text-decoration: underline; text-underline-offset: 3px; padding-block: 5px; }
+.py-player pre, .py-player code, .py-stack, .py-copy {
+  font: 13px/1.62 var(--font-mono); color: inherit; padding: 0; background: none;
+  overflow-wrap: anywhere; white-space: pre-wrap; word-break: normal; tab-size: 4;
+}
+.py-player pre, .py-copy { border-radius: 6px; background: var(--paper-2); padding: 9px 12px; margin: 4px 0; }
+.py-position { display: flex; flex-wrap: wrap; align-items: center; padding: 7px 16px; gap: 3px 14px; font-size: 13px;
+  background: var(--tint); color: var(--deep-2); border-block: 1px solid var(--rule); }
+.py-position > span:first-child { font-weight: 650; }
+.py-stack { min-width: 0; }
+.py-lines { overflow: auto; max-height: min(32vh, 280px); scrollbar-width: thin; position: relative;
+  background: var(--paper-2); padding: 7px 0; overscroll-behavior: contain; }
+.py-player .py-code-line {
+  display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px;
+  box-sizing: border-box; width: 100%; min-height: 23px; padding: 1px 15px 1px 0;
+  border: 0; border-radius: 0; text-align: left; align-items: start; background: none;
+  font: 13px/1.62 var(--font-mono); color: var(--ink-3);
+}
+.py-player .py-code-line code { text-align: left; display: block; }
+.py-player .py-line-no { color: var(--ink-3); display: block; text-align: right; }
+.py-player button.py-code-line { color: var(--ink); }
+.py-player button .py-line-no { color: var(--deep); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
+.py-player button.py-code-line:hover, .py-player button.py-code-line:focus-visible { background: var(--selected); outline-offset: -2px; }
+.py-player button.py-code-line[aria-current="step"] { color: var(--amber); background: var(--amber-soft);
+  box-shadow: inset 3px 0 var(--amber); font-weight: 650; }
+.py-player button.py-code-line[aria-current="step"] code { font-weight: 650; }
+.py-timeline,.py-controls,.py-track,.py-track nav,.py-track label,.py-player footer { display: flex; align-items: center; gap: 8px; }
+.py-timeline { padding: 5px 16px; color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.py-timeline input { flex: 1; min-width: 0; height: 30px; margin: 0; padding: 0; cursor: pointer; }
+.py-controls, .py-player footer { padding: 0 16px 10px; flex-wrap: wrap; }
+.py-controls button,.py-player footer button,.py-track button { font-size: 13px; min-height: 34px; padding-inline: 10px; }
+.py-controls .icon-btn { margin-left: auto; }
+.py-controls button.primary { color: var(--paper); }
+.py-watch { border-top: 1px solid var(--rule); }
+.py-track { justify-content: space-between; flex-wrap: wrap; }
+.py-track label { color: var(--ink-2); min-width: 0; white-space: nowrap; }
+.py-track select { font-size: 13px; color: var(--ink); min-width: 0; max-width: 100%; min-height: 34px;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding-inline: 8px; cursor: pointer; }
+.py-value { display: grid; grid-template-columns: minmax(58px,19%) minmax(0,1fr); gap: 12px; align-items: baseline;
+  border-bottom: 1px solid var(--rule-2); padding: 7px 0; font-size: 13.5px; }
+.py-value > code:first-child { font-weight: 650; color: var(--deep-2); }
+.py-value small { font: 600 12px var(--font-ui); color: var(--amber); margin-right: 8px; }
+.py-player .py-answer { background: var(--tint); margin: 0 0 12px; }
+.py-player .py-answer pre { background: var(--paper); }
+.py-player footer { color: var(--ink-2); font-size: 13px; }
+.py-copy { width: calc(100% - 24px); height: 128px; margin: 0 12px 12px; }
+@container py (max-width: 510px) {
+  .py-player .py-intro,.py-player .py-answer,.py-watch { padding: 10px; }
+  .py-player .py-code-line { grid-template-columns: 27px minmax(0,1fr); gap: 7px; padding-right: 7px; }
+  .py-player button.py-code-line { padding-block: 4px; }
+  .py-player .py-code-line code { font-size: 12px; }
+  .py-lines { max-height: min(30vh, 200px); }
+  .py-track nav { width: 100%; }
+  .py-track button, .py-track select, .py-track label { flex: 1; }
+  .py-timeline,.py-controls,.py-position,.py-player footer { padding-inline: 10px; gap: 4px; }
+  .py-controls button, .py-player footer button { padding-inline: 7px; min-height: 37px; }
+}

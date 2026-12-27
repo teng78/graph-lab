@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 const BASE = process.argv[2] ?? 'https://teng78.github.io/graph-lab';
 const ROUTES = ['sec-2-2', 'sec-9-1', 'sec-9-2', 'sec-4-2', 'exam-2024-0', 'errata', 'progress'];
 const here = dirname(fileURLToPath(import.meta.url));
-const shots = resolve(here, '../docs/shots');
+const shots = process.env.SCAN_SHOTS ? resolve(process.env.SCAN_SHOTS) : resolve(here, '../docs/shots');
 mkdirSync(shots, { recursive: true });
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -44,12 +44,44 @@ try {
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const mp = await mobile.newPage();
+  mp.on('pageerror',e=>problems.push('手机页面异常 '+e.message));
+  mp.on('console',m=>{ if(m.type()==='error')problems.push('手机控制台报错 '+m.text().slice(0,160)); });
   await mp.goto(`${BASE}/#/sec-3-4`, { waitUntil: 'load' });
   await mp.waitForSelector('h1', { timeout: 20_000 });
   const mo = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   console.log(`sec-3-4 @390 → overflow=${mo}`);
   if (mo > 0) problems.push(`sec-3-4 @390：横向溢出 ${mo}px`);
   await mp.screenshot({ path: resolve(shots, 'live-390.png'), fullPage: false });
+  for (const tab of [page,mp]) {
+    const width=tab.viewportSize()!.width;
+    const check=async (link:string,target:string)=>{
+      await tab.goto(BASE+'/#/'+link,{waitUntil:'load'});
+      await tab.locator(target).first().waitFor({timeout:20_000});
+      const bad=await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1 ||
+        !!document.querySelector('.xref.missing,.katex-error,.main a a,.answer-dialog a a'));
+      if(bad)problems.push(width+'px '+link+' 发现溢出、坏引用或公式错误');
+    };
+    await check('sec-1-1#overview','#overview .pet-intro');
+    await check('sec-1-1#memory','#memory[open] tbody tr');
+    await check('thinking','.question-rows .read-answer');
+    const n=await tab.locator('.question-rows .read-answer').count();
+    if(n!==373)problems.push(width+'px 题数 '+n);
+    await check('map#petersen-6','.petersen-study .mini-figure');
+    await tab.locator('.petersen-study .mini-slider input').press('End');
+    await tab.locator('.petersen-study .mini-watch').filter({hasText:'重复 5 段'}).waitFor();
+    await check('sec-7-5#q-7.29','dialog[open] .answer-steps');
+    await tab.locator('dialog[open] a[href$="#python-7-4-ff"]').click();
+    const code=tab.locator('#python-7-4-ff .py-player');
+    await code.waitFor({timeout:20_000});
+    for(const value of ['1','0','1']){
+      await code.getByRole('button',{name:'下次变化'}).click();
+      const actual=await code.locator('.py-value span code').first().textContent();
+      if(actual!==value)problems.push(width+'px 应得 r2='+value+'，实为 '+actual);
+    }
+    await code.getByRole('button',{name:'看结果'}).click();
+    await code.locator('.py-answer').filter({hasText:"('A', '1'): 0"}).waitFor();
+    console.log(width+'px 章前导读、概念速记、'+n+' 道题、跨章投递和算法 7.4 跟读已核对');
+  }
   await mobile.close();
 } finally {
   await browser.close();

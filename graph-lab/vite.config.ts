@@ -11,6 +11,10 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('/node_modules/katex/')) return 'katex';
           if (id.includes('/node_modules/')) return 'runtime';
+          if (id.includes('/src/core/algorithms/') || /\/src\/core\/(graph|steps)\.ts$/.test(id)) return 'graph-algorithms';
+          if (/\/src\/ui\/visuals\/(?!bindings\.)[^/]+\.ts$/.test(id)) return 'visual-models';
+          const thinking = id.match(/\/src\/content\/thinking\/ch(\d+)\.ts$/);
+          if (thinking) return 'thinking-' + thinking[1];
           const chapter = id.match(/\/src\/content\/ch(\d+)[ab]?\.ts$/);
           if (chapter) {
             const n = Number(chapter[1]);

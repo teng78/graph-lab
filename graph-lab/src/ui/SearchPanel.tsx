@@ -1,12 +1,13 @@
 import React from 'react';
 import { chapters } from '../content';
-import { buildIndex, searchIndex, type SearchHit } from '../content/search';
+import { buildIndex, searchIndex, searchLimit, type SearchHit } from '../content/search';
 import { navigate, useRoute } from './Router';
 import { Icon } from './Icon';
 
 const labels: Record<SearchHit['kind'], string> = {
   section: '小节', definition: '定义', theorem: '定理', algorithm: '算法', example: '例题',
   figure: '图', exercise: '练习', card: '复习卡', term: '术语', text: '正文',
+  thinking: '思考题', guide: '导读', python:'代码',
 };
 
 function snippet(text: string, query: string) {
@@ -43,7 +44,7 @@ export function SearchBox() {
       if (!e.currentTarget.contains(e.relatedTarget)) setQuery('');
     }}>
       <Icon name="search" size={17} />
-      <input type="search" ref={input} value={query} placeholder="搜索讲义…" aria-label="搜索讲义"
+      <input type="search" ref={input} value={query} placeholder="搜讲义或题号…" aria-label="搜索讲义"
         aria-activedescendant={open && hits.length ? 'hit-' + cursor : undefined}
         autoComplete="off" aria-controls={open ? 'search-results' : undefined}
         onChange={(e) => { setQuery(e.target.value); setCursor(0); }}
@@ -67,7 +68,7 @@ export function SearchBox() {
       {open && (
         <div className="search-panel" id="search-results" onMouseDown={e => { if (e.button === 0) e.preventDefault(); }}>
           <div className="search-head">
-            <span role="status">{hits.length === 40 ? '显示前 40 条结果' : `找到 ${hits.length} 条结果`}</span>
+            <span role="status">{hits.length === searchLimit ? `显示前 ${searchLimit} 条结果` : `找到 ${hits.length} 条结果`}</span>
             <button className="icon-btn" aria-label="关闭搜索" onClick={() => setQuery('')}><Icon name="close" size={16} /></button>
           </div>
           {hits.length === 0 && <div className="search-empty">换个词试试，比如「割点」「定理 2.5」或「DFS」。</div>}

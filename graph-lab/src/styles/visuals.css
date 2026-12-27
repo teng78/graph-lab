@@ -1,0 +1,117 @@
+/* 可拖动的课堂小图与关键步骤共用一帧。 */
+.visual-lesson { margin: 30px 0; }
+.prose .visual-lesson h3 { font-size: 21px; margin: 0; line-height: 1.45; }
+.visual-lesson header > span { font-size: 13px; color: var(--ink-3); }
+.prose .visual-lesson p { margin: 9px 0 13px; }
+.visual-links { padding: 11px 0 0; }
+.visual-links a:last-child { margin-left: auto; }
+.mini-player { background: var(--paper); border-radius: var(--radius); border: 1px solid var(--rule); overflow-wrap: anywhere;
+  font: 15px/1.68 var(--font-ui); color: var(--ink); container: mini / inline-size; text-indent: 0; }
+.mini-player :is(button,code) { font-size: 13.5px; }
+.mini-choices, .mini-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 9px 13px; }
+.mini-choices { border-bottom: 1px solid var(--rule-2); }
+.mini-choices button:not(.icon-btn) { background: none; border: none; min-height: 35px; color: var(--ink-2); padding-inline: 10px; }
+.mini-choices button[aria-pressed=true]:not(.icon-btn) { background: var(--selected); color: var(--deep-2); font-weight: 600; }
+.mini-choices button:not(.icon-btn):hover { background: var(--tint); color: var(--deep); }
+.mini-choices .icon-btn { margin-left: auto; }
+.mini-display { display: grid; grid-template-columns: minmax(0,1.23fr) minmax(0,1fr); align-items: stretch; }
+.mini-graph { display: grid; align-content: center; justify-items: center; min-width: 0; padding: 4px; }
+.mini-slider { display: flex; align-items: center; gap: 14px; padding: 4px 16px; border-block: 1px solid var(--rule);
+  color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.mini-slider input { flex: 1; cursor: pointer; width: auto; height: 34px; min-width: 58px; margin: 0; accent-color: var(--deep); }
+.mini-slider output { min-width: 4em; font-weight: 700; color: var(--deep); text-align: right; font-variant-numeric: tabular-nums; }
+.mini-figure { display: block; width: 100%; max-width: 433px; }
+.mini-figure text { user-select: none; text-anchor: middle; dominant-baseline: central;
+  fill: var(--ink); font: 600 13px var(--font-ui); pointer-events: none; }
+.mini-figure :is(.mini-node,.mini-edge,.mini-tip) { --stroke: var(--ink-3); }
+.mini-figure .on { --stroke: var(--deep); }
+.mini-figure .hot { --stroke: #ba5a08; }
+.mini-figure .third { --stroke: var(--plum); }
+[data-theme=dark] .mini-figure .hot { --stroke: #ffc37a; }
+.mini-tip { fill: var(--stroke); }
+.mini-edge { fill: none; stroke: var(--stroke); stroke-width: 2; }
+.mini-edge.rest { opacity: .78; }
+.mini-edge.on { stroke-width: 3.8; }
+.mini-edge.hot { stroke-width: 3.5; stroke-dasharray: 7 4; }
+.mini-edge.third { stroke-width: 3; stroke-dasharray: 2.2 3; }
+.mini-invite { padding: 7px 14px; font-size: 13px; color: var(--deep-2); display:flex; align-items: center; gap:6px; }
+.mini-invite svg { flex-shrink:0; }
+.mini-figure .pick-edge { stroke: transparent; stroke-width: 22; fill: none; cursor: pointer; }
+.pick-edge:is(:hover,:focus-visible) { outline: none; stroke: var(--deep); stroke-opacity: .22; }
+.mini-node[role=button] .touch-zone { cursor:pointer; }
+.mini-node:not(.fixed) { cursor: grab; }
+.mini-node:not(.fixed):active { cursor: grabbing; }
+.mini-node .touch-zone { fill: transparent; stroke: transparent; }
+.mini-node:focus-visible { outline: none; }
+.mini-node:focus-visible .touch-zone { stroke: var(--deep); stroke-width: 2.3px; stroke-dasharray: 4 2; }
+.mini-node .dot { stroke: var(--stroke); stroke-width: 2; fill: var(--paper); }
+.mini-node:not(.fixed):hover .dot { stroke-width: 3; }
+.mini-node.on .dot, .mini-node.third .dot { fill: var(--stroke); }
+.mini-node.on text, .mini-node.third text { fill: var(--paper); }
+.mini-node.hot .dot { fill: var(--amber-soft); stroke-width: 2.75; }
+.mini-node.hot text { fill: var(--amber); }
+.mini-label { pointer-events: none; }
+.mini-label rect { fill: var(--paper); stroke: var(--rule); stroke-width: .6; }
+.mini-label text { font-size: 11px; font-weight: 550; }
+.mini-figure .face-a { fill: var(--selected); }
+.mini-figure .face-b { fill: var(--amber-soft); }
+.mini-code { background: var(--paper-2); padding: 10px 7px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.mini-code button { display: grid; align-items: baseline; grid-template-columns: 19px 1fr; gap: 4px; text-align: left;
+  background: none; border-radius: 5px; color: var(--ink-2); border: 1px solid transparent; padding: 7px; }
+.mini-code button code { font: 13.5px/1.6 var(--font-mono),var(--font-ui); padding: 0; background: transparent; color: inherit;
+  white-space: normal; word-break: normal; }
+.mini-code button span { font-size: 12px; color: var(--ink-3); }
+.mini-code button[aria-current=step] { background: var(--amber-soft); color: var(--amber); }
+.mini-code button[aria-current=step] code { font-weight: 600; }
+.mini-code button[aria-current=step] span { color: inherit; }
+.mini-code button:disabled { opacity: .68; }
+.mini-player .mini-table { background: var(--paper); color: var(--ink-2); font: 14px/1.25 var(--font-mono),var(--font-ui);
+  width: calc(100% - 12px); margin: 0 6px 6px; border-collapse: collapse; table-layout: fixed; }
+.mini-player .mini-table caption { font: 600 13px/1.5 var(--font-ui); text-align: left; padding: 2px 0 5px; }
+.mini-player .mini-table :is(td,th) { border: 1px solid var(--rule); text-align: center; padding: 4px 0; font-size: 13px; }
+.mini-player .mini-table th { color: var(--ink-3); font-weight: 500; background: var(--paper-2); }
+.mini-player .mini-table th:first-child { width: 52px; }
+.mini-player .mini-table .focus-value { color: var(--deep-2); font-weight: 700; background: var(--selected); }
+.mini-watch { font-size: 14px; padding: 8px 17px; margin: 0 -17px 12px; font-weight: 600; background: var(--tint); color: var(--deep-2); }
+.mini-narration { display: block; padding: 0 17px 4px; color: var(--ink-2); }
+.mini-narration strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
+.mini-controls { padding: 9px 16px 14px; color: var(--ink-3); font-size: 13px; gap: 11px; }
+.mini-controls button { min-height: 35px; display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.mini-controls button.primary { color: var(--paper); }
+.mini-controls button.primary:hover:not(:disabled) { color: var(--paper); background: var(--deep-2); }
+.mini-help { margin-left: auto; font-size: 12.5px; }
+.block-companion { font-size: 14px; margin: 7px 0 10px; }
+.block-companion nav { gap: 5px 13px; padding: 4px 0; }
+.inline-demo { margin: 7px 0; }
+.inline-demo summary { padding-block: 7px; gap: 5px; font-size: 14px; }
+.inline-demo summary span { color: var(--ink-2); font-size: 13.5px; font-weight: 450; padding-left: 5px; flex: 1; }
+@container mini (max-width: 545px) {
+  .mini-slider { gap: 8px; padding: 1px 11px; font-size: 13px; flex-wrap: wrap; }
+  .mini-choices { padding: 7px 8px; gap: 4px; }
+  .mini-choices button:not(.icon-btn) { padding-inline: 7px; font-size: 13px; }
+  .mini-display { display: block; }
+  .mini-figure { max-height: 215px; }
+  .mini-code { gap: 0; padding: 4px 7px; }
+  .mini-code button { padding: 5px 7px; min-height: 32px; }
+  .mini-code button code { font-size: 13px; }
+  .mini-narration { font-size: 14px; padding-inline: 13px; }
+  .mini-watch { margin-inline: -13px; padding-inline: 13px; margin-bottom: 9px; font-size: 13px; }
+  .mini-controls { padding: 9px 12px 12px; }
+  .mini-controls button { min-height: 38px; }
+  .mini-help { display: none; }
+}
+@media(max-width:670px) {
+  .prose .visual-lesson h3 { font-size: 18px; }
+  .inline-demo summary { min-height: 42px; flex-wrap: wrap; font-size: 13px; }
+  .inline-demo summary span { min-width: 90px; font-size: 13px; }
+  .visual-lesson header > span { display:none; }
+  .prose .visual-links { font-size: 13px; gap: 8px 12px; }
+  .visual-links a:last-child { margin-left: 0; }
+}
+@media print {
+  .mini-slider input { display: none; }
+  .mini-player { break-inside: avoid; }
+  .mini-controls, .mini-choices .icon-btn, .mini-choices [aria-pressed=false], .visual-links { display:none; }
+  .mini-player, .mini-player * { print-color-adjust:exact; }
+  .mini-code button { display:grid; }
+}

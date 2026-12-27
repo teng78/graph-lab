@@ -397,7 +397,11 @@ describe('步骤完整性', () => {
       expect(cutStep.edgeMarks?.[eid]).toContain('cut');
     }
 
-    expect(run.pseudocode.length).toBe(10);
+    expect(run.pseudocode).toHaveLength(11);
+    expect(run.pseudocode[3].trim()).toBe('r′′ ← r');
+    expect(run.pseudocode[7].trim()).toBe('r′′ ← r − r′');
+    expect(run.pseudocode[9]).toContain('+ r′′');
+    expect(last.codeLine).toBe(11);
     expect(run.preconditions.length).toBeGreaterThan(0);
   });
 

@@ -1,4 +1,4 @@
-// 第 4 章：块（边双连通分量）、点连通度 κ、边连通度 κ′、最小割与割集校验。
+// 第 4 章：块（极大无割点连通子图）、点连通度 κ、边连通度 κ′、最小割与割集校验。
 // 所有步骤都由真实算法产生并可重放；每一步都给出「为什么」。
 import {
   adjacency,
@@ -248,7 +248,7 @@ function forEachCombination<T>(items: T[], k: number, visit: (comb: T[]) => bool
 }
 
 // ---------------------------------------------------------------------------
-// 4.1 块（边双连通分量）
+// 4.1 块（极大无割点连通子图）
 // ---------------------------------------------------------------------------
 
 export interface BlockInfo {
@@ -282,7 +282,7 @@ export const BLOCKS_PSEUDOCODE = [
 ];
 
 export const BLOCKS_PRECONDITIONS = [
-  '无向图；块按「边双连通分量」定义：极大无割点子图（单条割边自成一块）',
+  '无向图中的块是极大无割点连通子图。边栈只列出有边的块，割边自成一块，孤立点在连通分支中单列',
   '自环不进入边栈，也不属于任何块（与标准 Tarjan 实现一致），因此块的边集覆盖所有非自环边',
   '割点由「出现在至少两个块中」判定；割边就是只含一条边的块',
   '边栈 S 的压入与弹出各占一步，每一步都显示当前栈内容',
@@ -293,7 +293,7 @@ export function runBlocks(g: Graph): AlgorithmRun<BlocksResult> {
   const { name, edgeName } = makeNamer(g);
 
   if (g.directed) {
-    const reason = '块（边双连通分量）只在无向图上定义，这里不做判定';
+    const reason = '这个块分解算法只处理无向图';
     rec.push({ kind: 'unsupported', codeLine: 1, title: '不支持有向图', why: reason, state: { note: reason } });
     return {
       steps: rec.steps,

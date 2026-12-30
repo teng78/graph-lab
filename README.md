@@ -1,15 +1,31 @@
+# GraphLab · 图论与抽象代数
+
+复习图论时，试着删掉一条边，看看图还能不能连通。复习抽象代数时，交换复合顺序，看看同一个子群的左陪集和右陪集是否相同。先动手验证猜想，再对照分步证明。两门课可从顶部菜单切换，各自记住上次读到的位置。
+
+**[动手找割点](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess)** · [图论与算法](https://teng78.github.io/graph-lab/) · [比较左右陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1) · [抽象代数](https://teng78.github.io/graph-lab/#/algebra) · [离线使用](#启动)
+
+## 删掉哪个顶点，图会断开？
+
+打开[第 2.2 节的「找出割点和割边」](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess)。从顶点 1 走到顶点 6，有没有办法绕开 3？
+
+1. 在图下方的「引导实验」点「删掉顶点 3」。看顶点旁的小编号，1、2 属于 `#1`，4、5、6 属于 `#2`。连通分量从 1 个增加到 2 个，所以 3 是割点。
+2. 点「一键恢复」，再点「删掉顶点 1」。这次仍只有 1 个连通分量，2 和 3 之间还有一条直接相连的边。
+3. 恢复后试着删掉 5。先想想 6 还能走到哪里，再核对分量数。最后再恢复一次，在图上点选你认为是割点的所有顶点，点「提交猜测」。
+
+<img src=".github/cut-vertex-3.png" width="628" alt="删掉顶点 3 后，顶点 1、2 标为分量 #1，4、5、6 标为分量 #2，下方显示连通分量数从 1 变为 2。">
+
+**核对答案**　删掉 5，顶点 6 就单独成了一个分量。整张图只有 3 和 5 两个割点。恢复后换成「删边实验」，试着选出唯一的桥，再用[同一张图上的 DFS](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-trace)追踪算法如何找出它。
+
 [![GraphLab · 图论与抽象代数。图中的割点为 3 和 5，桥为 5–6。](.github/overview.svg)](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess)
 
-**删掉顶点 3，图会分成几块？** 在 GraphLab 里试着删掉它，再换成顶点 4，比较两次的结果。切到抽象代数，还能交换运算顺序，观察同一个子群的左陪集和右陪集何时不同。
-
-**[图论与算法](https://teng78.github.io/graph-lab/)** · **[抽象代数](https://teng78.github.io/graph-lab/#/algebra)** · [本地启动](#启动)
+## 两门课怎么用
 
 | 课程 | 从一个实验开始 | 复习资料 |
 | --- | --- | --- |
 | 图论与算法 | [删点、删边，比较连通分支数](https://teng78.github.io/graph-lab/#/sec-2-2#lab-2-2-guess) | [30 节导读与速记](graph-lab/docs/study-report.md) · [373 道思考题详解](https://teng78.github.io/graph-lab/#/thinking) · 42 段 Python 跟读 · 2 套往年卷精讲 |
 | TJ 抽象代数 | [交换复合顺序，追踪左右陪集](https://teng78.github.io/graph-lab/#/algebra/6.1#lab-6.1) | [23 节正文](graph-lab/docs/algebra-coverage.md) · 69 道自测 · 4 周可打印复习页 |
 
-从顶部菜单切换课程，回到各自上次读到的位置。无需登录，学习记录只保存在本机浏览器，可按课程导出备份。
+无需登录，学习记录只保存在本机浏览器，可按课程导出备份。
 
 ## 课程与教材
 
@@ -29,13 +45,18 @@
 
 ## 启动
 
+**离线读讲义、做实验**　先装好 Node.js 和 npm。克隆仓库后，从仓库根目录进入同名应用目录，联网安装依赖并构建一次。
+
 ```bash
 cd graph-lab
-npm install
-npm run dev          # http://localhost:5173/#/sec-2-2
+npm ci
+npm run build
+npm run preview
 ```
 
-其他命令：
+保持终端打开，就能访问[本机割点实验](http://localhost:4173/#/sec-2-2#lab-2-2-guess)和[本机抽象代数](http://localhost:4173/#/algebra)。以后断网时，在同一应用目录运行 `npm run preview` 即可。也可以把整个 `dist/` 目录复制到另一台电脑，通过静态 HTTP 服务打开。外部参考链接仍需联网。在线站和本机地址的记录相互独立，切换前可先[导出备份](#数据与隐私)。
+
+**开发与检查**　安装依赖后，在应用目录运行 `npm run dev`，打开 [localhost:5173](http://localhost:5173/#/sec-2-2)。
 
 ```bash
 npm run typecheck    # tsc --noEmit
@@ -48,7 +69,7 @@ npm run build        # 生产构建到 dist/
 npm run preview      # 预览生产构建 http://localhost:4173
 ```
 
-质量闸门（改完内容后逐条跑）：
+修改内容后可逐条复查覆盖、公式和布局。
 
 ```bash
 npx vite-node scripts/coverage-report.ts   # 逐节覆盖报告 → docs/coverage-report.md
@@ -65,7 +86,7 @@ PowerShell 中先执行 `$env:SCAN_BASE='http://localhost:4173'`，再单独运�
 
 ## 发布
 
-站点是纯静态产物（`base: './'` + hash 路由），发布到 GitHub Pages 的 `gh-pages` 分支：
+站点采用相对路径（`base: './'`）和 hash 路由。从仓库根目录运行以下命令可将静态产物发布到 GitHub Pages 的 `gh-pages` 分支。
 
 ```bash
 cd graph-lab && node scripts/deploy-pages.mjs
